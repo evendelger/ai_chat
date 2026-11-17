@@ -6,3 +6,6 @@ server/bin/
 *.db
 *.db-shm
 *.db-wal
+
+# рабочий журнал, только локально
+docs/PROGRESS.md

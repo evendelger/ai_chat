@@ -113,8 +113,10 @@ func newProvider(cfg config.Config) (llm.Provider, error) {
 	switch cfg.Provider {
 	case config.ProviderMock:
 		return llm.NewMock(), nil
+	case config.ProviderGemini:
+		return llm.NewGemini(cfg.GeminiAPIKey, cfg.GeminiModel), nil
 	default:
-		// Gemini — шаг 5.
-		return nil, fmt.Errorf("provider %q is not implemented yet", cfg.Provider)
+		// Сюда не попасть: config.validate отбрасывает неизвестные провайдеры.
+		return nil, fmt.Errorf("unknown provider %q", cfg.Provider)
 	}
 }

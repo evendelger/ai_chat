@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -13,7 +14,9 @@ import (
 
 	"github.com/evendelger/ai_chat/server/internal/config"
 	"github.com/evendelger/ai_chat/server/internal/httpapi"
+	"github.com/evendelger/ai_chat/server/internal/llm"
 	"github.com/evendelger/ai_chat/server/internal/store"
+	"github.com/evendelger/ai_chat/server/internal/ws"
 )
 
 const shutdownTimeout = 10 * time.Second
@@ -30,6 +33,10 @@ func main() {
 
 func run() error {
 	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	provider, err := newProvider(cfg)
 	if err != nil {
 		return err
 	}
@@ -56,6 +63,8 @@ func run() error {
 		_, _ = w.Write([]byte("ok"))
 	})
 	httpapi.Register(mux, st, cfg.AppToken)
+	wsHandler := ws.NewHandler(provider, st)
+	mux.Handle("GET /ws", httpapi.RequireAuth(cfg.AppToken, wsHandler))
 
 	srv := &http.Server{
 		Addr:              cfg.Addr, // ":8080", а не "localhost:8080" — иначе телефон не достучится
@@ -69,7 +78,7 @@ func run() error {
 
 	errCh := make(chan error, 1)
 	go func() {
-		slog.Info("server started", "addr", cfg.Addr, "provider", cfg.Provider, "db", cfg.DBPath)
+		slog.Info("server started", "addr", cfg.Addr, "provider", cfg.Provider, "model", provider.Name(), "db", cfg.DBPath)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}
@@ -87,9 +96,25 @@ func run() error {
 	defer cancel()
 	// Shutdown ждёт обычные HTTP-запросы. WebSocket-соединения после upgrade
 	// он не видит — их закроет отмена ctx через BaseContext.
-	if err := srv.Shutdown(shutdownCtx); err != nil {
-		return err
+	shutdownErr := srv.Shutdown(shutdownCtx)
+	// БД закроется в defer, поэтому сначала ждём сессии: генерации
+	// в этот момент сохраняют частичные ответы (interrupted).
+	if err := wsHandler.Wait(shutdownCtx); err != nil {
+		slog.Warn("websocket sessions did not finish in time", "err", err)
+	}
+	if shutdownErr != nil {
+		return shutdownErr
 	}
 	slog.Info("server stopped")
 	return nil
+}
+
+func newProvider(cfg config.Config) (llm.Provider, error) {
+	switch cfg.Provider {
+	case config.ProviderMock:
+		return llm.NewMock(), nil
+	default:
+		// Gemini — шаг 5.
+		return nil, fmt.Errorf("provider %q is not implemented yet", cfg.Provider)
+	}
 }

@@ -52,11 +52,11 @@ build-ios:
 
 .PHONY: shorebird-ios
 shorebird-ios:
-	shorebird release ios --flutter-version 3.44.1 --flavor production -- --dart-define-from-file=config/production.json
+	shorebird release ios --flutter-version 3.50.0 --flavor production -- --dart-define-from-file=config/production.json
 
 .PHONY: shorebird-android
 shorebird-android:
-	shorebird release android --flutter-version 3.44.1 --flavor production -- --dart-define-from-file=config/production.json
+	shorebird release android --flutter-version 3.50.0 --flavor production -- --dart-define-from-file=config/production.json
 
 # ==== ANDROID SETUP ====
 
@@ -108,7 +108,7 @@ splash:
 
 .PHONY: splash-remove
 splash-remove:
-	flutter pub run flutter_native_splash:remove
+	dart run flutter_native_splash:remove
 
 .PHONY: fix
 fix:

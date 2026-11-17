@@ -17,7 +17,7 @@ Two consequences for any change made here:
 
 ## Commands
 
-Flutter is pinned via FVM (`.fvmrc`, currently 3.44.1) — prefix commands with `fvm` when the global
+Flutter is pinned via FVM (`.fvmrc`, currently 3.50.0) — prefix commands with `fvm` when the global
 Flutter doesn't match. Most tasks have Makefile targets.
 
 ```bash

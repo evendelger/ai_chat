@@ -1,5 +1,5 @@
+import 'package:ai_chat/src/core/constant/constant.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/constant/constant.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Хелпер для рендеринга виджета с локализациями приложения

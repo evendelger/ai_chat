@@ -1,7 +1,6 @@
+import 'package:ai_chat/src/core/router/router.dart';
+import 'package:ai_chat/src/feature/auth/bloc/auth_bloc.dart';
 import 'package:auto_route/auto_route.dart';
-
-import 'package:flutter_starter/src/core/router/router.dart';
-import 'package:flutter_starter/src/feature/auth/bloc/auth_bloc.dart';
 
 /// {@template auth_guard}
 /// Гард, требующий авторизации.

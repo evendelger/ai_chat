@@ -1,10 +1,10 @@
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/model/model.dart';
+import 'package:ai_chat/src/feature/auth/extension/auth_exception_localize_x.dart';
+import 'package:ai_chat/src/feature/auth/model/exceptions/auth_exception.dart';
+import 'package:ai_chat/src/feature/user/extension/user_exception_localize_x.dart';
+import 'package:ai_chat/src/feature/user/model/user_exception.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/model/model.dart';
-import 'package:flutter_starter/src/feature/auth/extension/auth_exception_localize_x.dart';
-import 'package:flutter_starter/src/feature/auth/model/exceptions/auth_exception.dart';
-import 'package:flutter_starter/src/feature/user/extension/user_exception_localize_x.dart';
-import 'package:flutter_starter/src/feature/user/model/user_exception.dart';
 
 extension AppExceptionLocalizedX on AppException {
   String localized(BuildContext context) {

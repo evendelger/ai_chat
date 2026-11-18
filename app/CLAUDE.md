@@ -2,32 +2,36 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**This is a project template** (`flutter_starter`), not an application. The architecture is complete
-and load-bearing; the feature set is deliberately minimal (a single Home screen). New apps are
-started by copying the repo and running `make rename`.
+**AI Chat** — Flutter client of a pet-project chat with an LLM. Answers are streamed token by token
+over a WebSocket; chats and history live on the Go server in `../server` (SQLite), which proxies
+Gemini. The client lists chats and loads history over REST, and sends questions / receives tokens /
+cancels generation over a single WebSocket.
 
-Two consequences for any change made here:
+The full plan, the WebSocket protocol and the step-by-step roadmap are in `../docs/PLAN.md` — read the
+relevant section before working on a step. The protocol there is the contract both sides are written
+against: don't change message shapes on one side only.
 
-1. **Preserve the architecture.** Patterns below are the product of this repo. Do not swap them for
-   alternatives (no GetIt, no Riverpod, no go_router, no second `Talker`). If a pattern seems wrong,
-   raise it — don't silently replace it.
-2. **Don't add product features.** Screens, business logic, and API endpoints belong to the projects
-   derived from this template. Additions here must be infrastructure or template scaffolding, and
-   anything left as a stub is marked with `TODO(template):`.
+The app was created from the `flutter_starter` template. **Preserve its architecture.** The patterns
+below are load-bearing. Do not swap them for alternatives (no GetIt, no Riverpod, no go_router, no
+second `Talker`). If a pattern seems wrong, raise it — don't silently replace it.
 
 ## Commands
 
-Flutter is pinned via FVM (`.fvmrc`, currently 3.50.0) — prefix commands with `fvm` when the global
-Flutter doesn't match. Most tasks have Makefile targets.
+Flutter is pinned via FVM (`.fvmrc`, currently 3.50.0). The global Flutter on this machine is older —
+prefix commands with `fvm` (or put `.fvm/flutter_sdk/bin` first in `PATH`; Makefile targets call plain
+`flutter`/`dart`). Most tasks have Makefile targets.
 
 ```bash
-# Start a new project from this template (package name, bundle id, app name, deep links)
-make rename NAME=my_app BUNDLE_ID=com.company.myapp APP_NAME="My App" DOMAIN=myapp.com
+# First run on a fresh clone: config/*.json are gitignored, create them from *.example.json
+make config
 
 # Run (flavor is mandatory — the app will not build without --dart-define-from-file)
 make run                       # development
 flutter run --flavor development --dart-define-from-file=config/development.json
 flutter run --flavor production  --dart-define-from-file=config/production.json
+
+# Local server for development (mock LLM, no Gemini quota spent)
+cd ../server && cp .env.example .env && make run
 
 # Codegen — after touching models, blocs, routes, drift schemas or assets
 make runner                    # dart run build_runner build -d
@@ -37,7 +41,7 @@ make watch-runner
 flutter gen-l10n
 
 # Checks (run all three before declaring work done)
-flutter analyze                # must be "No issues found!"
+flutter analyze                # no errors/warnings (see "Known analyzer noise" below)
 flutter test
 dart fix --apply
 
@@ -50,6 +54,73 @@ make shorebird-android         # / make shorebird-ios
 Verification bar for any change: `flutter analyze` clean, `flutter test` green, and for changes
 touching platform config or assets — an actual build
 (`flutter build apk --debug --flavor development --dart-define-from-file=config/development.json`).
+
+**Known analyzer noise:** ~66 `deprecated_member_use` infos — Flutter 3.47+ deprecated
+`package:flutter/material.dart` / `cupertino.dart` in favour of the `material_ui` / `cupertino_ui`
+packages. The migration is deliberately postponed (it belongs in the template first). Don't fix these
+piecemeal; any other issue must be fixed.
+
+## Project specifics
+
+### Environments & server addresses
+
+Values come from `config/<flavor>.json` via `--dart-define-from-file` and are read only through
+`Config` (`String.fromEnvironment`), never inline in code:
+
+| Key | development | production |
+|---|---|---|
+| `API_BASE_URL` | `http://localhost:8080/api/` | `https://<domain>/api/` (VPS, backlog) |
+| `WS_URL` | `ws://localhost:8080/ws` | `wss://<domain>/ws` |
+| `APP_TOKEN` | `dev` (matches `../server/.env.example`) | secret, never committed |
+
+- `config/development.json` and `config/production.json` are **gitignored** because of `APP_TOKEN`;
+  `config/*.example.json` are committed. Adding a key → add it to both examples.
+- `Config.apiBaseUrl` / `Config.wsUrl` replace `localhost` with `10.0.2.2` on Android (the emulator
+  sees the host Mac there). iOS simulator uses `localhost` as is. A real device needs the Mac's LAN
+  IP in the config; the server listens on `:8080`, not `localhost:8080`, for this reason.
+- Cleartext `ws://`/`http://` in dev: `android:usesCleartextTraffic` in
+  `android/app/src/debug/AndroidManifest.xml`; iOS has `NSAllowsLocalNetworking` and
+  `NSLocalNetworkUsageDescription` (required on iOS 14+ to reach the Mac from a real device).
+
+### Identity & authentication
+
+No sign-in. The user stays a guest: `AuthGuard` is not attached, `UserScope.userOf` is `null`.
+Every REST request and the WebSocket handshake carry `Authorization: Bearer <APP_TOKEN>` and
+`X-Client-Id: <uuid>` (generated on first launch, stored in `FlutterSecureStorage`). The server shows
+only the chats of that `client_id`. `APP_TOKEN` is extractable from the build — it protects the LLM
+quota from random people, not from an attacker. Real auth is in the backlog.
+
+### Push notifications
+
+Not enabled and not planned. The `notification` feature stays dormant (see below).
+
+### Domain terms
+
+- **Chat** — a conversation; created on the server by the first message (`chat_created`), never via
+  REST. List: `GET /api/chats`, history: `GET /api/chats/{id}/messages`, `DELETE /api/chats/{id}`.
+- **Message** — `role` `user` | `assistant`; server `status` `complete` | `streaming` | `cancelled` |
+  `interrupted` | `error`. On the client `ChatMessage.status` adds `pending` and `failed`.
+- **Request id** — UUID generated by the client for each `user_message`; it is also the id of the
+  user message and ties `start` / `token` / `done` / `error` events to the request.
+- **Generation** — one at a time per connection; a second `user_message` gets `error{busy}`.
+  `cancel{id}` stops it, the partial answer is kept as `cancelled`.
+- WS events (server → client): `ready`, `chat_created`, `start`, `token`, `done`, `error`.
+  Error codes: `bad_request`, `unauthorized`, `not_found`, `busy`, `rate_limited`, `provider_error`,
+  `internal`.
+
+### External services
+
+Only our own server. Gemini is called by the server — the client never holds an LLM key. No
+analytics, crash reporting, maps or payments.
+
+### Chat-specific rules
+
+- `core/ws` knows nothing about the chat protocol: it yields `Map<String, Object?>` and connection
+  statuses. Protocol types (`ServerEvent`, `ClientCommand`) live in `packages/client_api`, mapping to
+  domain models in `feature/chat/data/mappers`.
+- Blocs see neither DTOs nor `WebSocketChannel` — only repository interfaces and domain models.
+- Tokens are coalesced in the repository (~40 ms) so the bloc and markdown rendering don't run on
+  every token; only the streaming message's widget rebuilds.
 
 ## Architecture
 
@@ -94,7 +165,8 @@ lib/src/
     widget/      # Feature-local widgets
 ```
 
-Current features: `app`, `auth`, `user`, `settings`, `notification`, `home`.
+Current features: `app`, `auth`, `user`, `settings`, `notification`, `chat` (the dialog screen;
+currently a stub). Planned: `chats` (chat list in a Drawer) — see `../docs/PLAN.md`, day 2.
 
 Direction of dependencies: `feature/*` may import `core/*`; `core/*` must **not** import `feature/*`.
 Cross-feature imports are allowed only for `model/`, `data/` and `scope/` — never another feature's
@@ -140,13 +212,13 @@ New repositories are registered in `RepositoryStorage`; new low-level clients/st
 ### Navigation (Auto Route)
 
 `AppRouter` (`core/router/app_router.dart`) is the root router, Cupertino transitions by default,
-`replaceInRouteName: 'Screen|Page|Shell|Sheet,Route'` — so `HomeScreen` → `HomeRoute`.
+`replaceInRouteName: 'Screen|Page|Shell|Sheet,Route'` — so `ChatScreen` → `ChatRoute`.
 
 ```
 AuthRoutes              → /auth/login   (flat, not the start destination)
 AppRoutes (/)           → AppWrapperPage (provides UserScope)
   └ MainRoutes          → MainWrapperPage (provides AppListeners)
-      └ MainRoute       → MainShell (AutoTabsRouter, currently one Home tab)
+      └ MainRoute       → MainShell (AutoTabsRouter, currently one Chat tab)
 ```
 
 Each feature owns a `<Feature>Routes` class exposing `tabRoutes` (children of the tab shell) and,
@@ -169,7 +241,9 @@ generated files are excluded from analysis, and it breaks the build instead.
   `part 'x_event.dart'` / `part 'x_state.dart'`.
 - States are freezed sealed classes with an `idle / processing / successful / error` shape and
   convenience getters (`isProcessing`, `error`, …). Keep carried data on every state so the UI
-  doesn't flicker on transitions.
+  doesn't flicker on transitions. Exception: a screen with several independent state axes (the chat:
+  history loading, connection, active generation) uses a single freezed class with fields instead —
+  see `ChatState` in `../docs/PLAN.md`.
 - Concurrency is explicit: `bloc_concurrency` transformers (`sequential`, `droppable`, `restartable`).
 - Subscriptions are cancelled in `close()` (`cancel_subscriptions` and `close_sinks` are lint errors).
 - `SetStateBlocMixin` exists for pushing states from an external stream.
@@ -208,34 +282,35 @@ Blocs catch the typed exception and put it into the error state; the UI localize
 - **SharedPreferences** — typed DAOs only (`TypedPreferencesDao`, see `SettingsDao`), never raw
   `getString`/`setInt` at call sites. Keys are namespaced with `Config.prefsNamespace`.
 
+Chats and messages are **not** cached locally — the server is the source of truth.
+
 ### API client
 
-`packages/client_api` is a separate package: Retrofit `ClientApi` + freezed/json DTOs. Endpoints and
-DTOs are added there, then `build_runner` is run **inside that package**. `core/api/ApiClient` only
-configures Dio (timeouts, headers, `TalkerDioLogger`); `AuthInterceptor` handles the token and logout.
+`packages/client_api` is a separate package: Retrofit `ClientApi` + freezed/json DTOs, and (from step
+8) the WebSocket protocol types. Endpoints and DTOs are added there, then `build_runner` is run
+**inside that package**. `core/api/ApiClient` only configures Dio (timeouts, headers,
+`TalkerDioLogger`); `AuthInterceptor` handles the token and logout. REST responses use the envelope
+`{"success": true, "data": …}` / `{"success": false, "message": "…"}`, which `ApiResponse<T>` already
+understands.
 
-`config/*.json` ship with `example.com` placeholders — each derived project replaces them. Values are
-read only through `Config` (`String.fromEnvironment`), never inline in code.
+### Authentication (template feature, unused)
 
-### Authentication — optional by design
+The `auth` feature and `AuthGuard` come from the template and are not wired in (see "Identity &
+authentication"). An unauthenticated user is a normal guest (`AuthScope.userOf`, `UserScope.userOf`,
+and `UserState.user` are nullable). Never reintroduce a placeholder/fake `User` to dodge a null check.
 
-Auth is **not required**: the app starts on Home, and an unauthenticated user is a normal "guest"
-(`AuthScope.userOf`, `UserScope.userOf`, and `UserState.user` are nullable). Never reintroduce a
-placeholder/fake `User` to dodge a null check.
-
-To make login mandatory in a derived project: attach `AuthGuard` to a route branch (commented example
-in `AppRoutes.root`), uncomment the redirect in `AppListeners`, implement sign-in in `AuthRepository`
+To make login mandatory later: attach `AuthGuard` to a route branch (commented example in
+`AppRoutes.root`), uncomment the redirect in `AppListeners`, implement sign-in in `AuthRepository`
 (marked `TODO(template)`) and the form in `LoginScreen`.
 
-### Push notifications — opt-in
+### Push notifications (dormant)
 
 `lib/src/feature/notification/` and the Firebase dependencies stay in the project, but **nothing is
 initialized** and there are no `firebase_options.dart` / `google-services.json` /
-`GoogleService-Info.plist`. To enable: run `flutterfire configure`, uncomment the
-`Firebase.initializeApp()` + `NotificationService.setup()` block in `MainRunner.run()`, and switch to
-the `DefaultFirebaseOptions` variant in `notification_service.dart` (both `TODO(template)`).
-
-Keep this feature dormant in the template — do not wire it into bootstrap here.
+`GoogleService-Info.plist`. Don't wire it into bootstrap. To enable: run `flutterfire configure`,
+uncomment the `Firebase.initializeApp()` + `NotificationService.setup()` block in `MainRunner.run()`,
+and switch to the `DefaultFirebaseOptions` variant in `notification_service.dart` (both
+`TODO(template)`).
 
 ### Theme & assets
 
@@ -244,15 +319,15 @@ default: a project font is declared in `pubspec.yaml` and then referenced as
 `fontFamily: FontFamily.<name>` in `_buildTheme()`. Colors go into `AppPalette`, never as inline
 `Color(0x...)` in widgets; sizes/paddings/radii into `UIConfig`.
 
-`assets/images/` and `assets/splash/` ship empty (`.gitkeep` — required, an empty declared asset dir
-breaks the build); `assets/icons/` holds a generic SVG set. Assets are referenced through generated
+`assets/images/` and `assets/splash/` contain only `.gitkeep` — required, an empty declared asset dir
+breaks the build; `assets/icons/` holds a generic SVG set. Assets are referenced through generated
 Flutter Gen constants (`Assets.icons.home.svg()`), never by string path.
 
 ### Localization
 
 ARB files in `lib/src/core/constant/l10n/arb/`, template `app_ru.arb`, `ru` is the only locale.
-All user-facing strings go through `context.l10n` — no hardcoded UI text. Keys stay generic
-(template-level), not product-specific. After editing: `flutter gen-l10n` (or `make runner`).
+All user-facing strings go through `context.l10n` — no hardcoded UI text. Chat strings are prefixed
+`chat…`. After editing: `flutter gen-l10n` (or `make runner`).
 A new locale needs `app_<locale>.arb` plus an entry in `CFBundleLocalizations` in `ios/Runner/Info.plist`.
 
 ### Codegen paths (build.yaml)
@@ -266,20 +341,6 @@ which is the most common "why isn't my `.freezed.dart` generated" trap:
 
 Generated, never hand-edited: `*.g.dart`, `*.freezed.dart`, `*.gr.dart`,
 `lib/src/core/constant/gen/`, `lib/src/core/constant/l10n/arb/app_localizations*.dart`.
-
-### Rename tooling
-
-`tool/rename.dart` (via `make rename`) rewrites the Dart package name and all imports, the pubspec
-description, `Config.appName` / `Config.prefsNamespace`, the ARB `appName`, Android
-namespace/applicationId/`MainActivity` package **and its directory**, iOS bundle ids and display
-names, and the deep-link scheme/domain. It reads current values from the project rather than
-hardcoding them, so it stays correct after the first rename.
-
-Anything newly hardcoding the app name, bundle id, scheme or domain must also be handled there.
-
-`docs/NEW_PROJECT.md` is the checklist for starting a real project from this template — including
-which parts of **this file** must be rewritten once the template becomes an actual app. Keep the two
-in sync: a change to the template-only framing here belongs in that checklist too.
 
 ## Conventions
 
@@ -296,7 +357,8 @@ in sync: a change to the template-only framing here belongs in that checklist to
   `debugPrint`, no second logger package.
 - Async: `unawaited(...)` for deliberately un-awaited futures; never swallow an error silently —
   either handle it or pass it to `mainTalker`.
-- Stubs are marked `TODO(template):` and must explain what to do to activate them.
+- The remaining `TODO(template):` markers point at opt-in activation spots (auth, push). Don't add
+  new ones; unfinished work is tracked in `../docs/PLAN.md`.
 
 ### Linting
 

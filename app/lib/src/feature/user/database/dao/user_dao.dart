@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:ai_chat/src/core/database/database.dart';
+import 'package:ai_chat/src/feature/user/data/mappers/user_db_mapper.dart';
+import 'package:ai_chat/src/feature/user/database/table/users.dart';
+import 'package:ai_chat/src/feature/user/model/user.dart';
 import 'package:drift/drift.dart';
-import 'package:flutter_starter/src/core/database/database.dart';
-import 'package:flutter_starter/src/feature/user/data/mappers/user_db_mapper.dart';
-import 'package:flutter_starter/src/feature/user/database/table/users.dart';
-import 'package:flutter_starter/src/feature/user/model/user.dart';
 
 part 'user_dao.g.dart';
 

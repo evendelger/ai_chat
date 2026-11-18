@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:ai_chat/src/feature/auth/data/repositories/token_storage.dart';
+import 'package:ai_chat/src/feature/user/database/dao/user_dao.dart';
+import 'package:ai_chat/src/feature/user/model/user.dart';
 import 'package:client_api/client_api.dart';
-import 'package:flutter_starter/src/feature/auth/data/repositories/token_storage.dart';
-import 'package:flutter_starter/src/feature/user/database/dao/user_dao.dart';
-import 'package:flutter_starter/src/feature/user/model/user.dart';
 
 /// {@template auth_repository}
 /// Репозиторий авторизации.

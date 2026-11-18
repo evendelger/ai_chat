@@ -1,5 +1,5 @@
+import 'package:ai_chat/src/feature/settings/model/settings_data.dart';
 import 'package:client_api/client_api.dart';
-import 'package:flutter_starter/src/feature/settings/model/settings_data.dart';
 
 extension AppConfigApiMapper on AppConfigDto {
   AppConfig toDomain() {

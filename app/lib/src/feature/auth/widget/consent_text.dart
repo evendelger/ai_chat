@@ -1,7 +1,7 @@
 // import 'package:flutter/material.dart';
 // import 'package:flutter/services.dart';
 //
-// import 'package:flutter_starter/src/feature/settings/scope/settings_scope.dart';
+// import 'package:ai_chat/src/feature/settings/scope/settings_scope.dart';
 
 // /// {@template consent_text}
 // /// Виджет согласия с правилами (с чекбоксом)

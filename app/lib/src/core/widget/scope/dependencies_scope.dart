@@ -1,6 +1,6 @@
+import 'package:ai_chat/src/core/model/model.dart';
+import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/model/model.dart';
-import 'package:flutter_starter/src/core/widget/widget.dart';
 
 class DependenciesScope extends Scope {
   const DependenciesScope({

@@ -1,14 +1,14 @@
 import 'dart:async';
 
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/model/model.dart';
+import 'package:ai_chat/src/core/utils/utils.dart';
+import 'package:ai_chat/src/feature/app/app_root.dart';
+import 'package:ai_chat/src/feature/app/widget/app_error.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/model/model.dart';
-import 'package:flutter_starter/src/core/utils/utils.dart';
-import 'package:flutter_starter/src/feature/app/app_root.dart';
-import 'package:flutter_starter/src/feature/app/widget/app_error.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:talker_bloc_logger/talker_bloc_logger_observer.dart';
 import 'package:talker_bloc_logger/talker_bloc_logger_settings.dart';

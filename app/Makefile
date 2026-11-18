@@ -24,6 +24,18 @@ rename:
 	flutter gen-l10n
 	dart run build_runner build -d
 
+# ==== CONFIG ====
+
+# config/*.json в .gitignore (в них APP_TOKEN). Создаёт недостающие из *.example.json,
+# существующие не трогает.
+.PHONY: config
+config:
+	@for env in development production; do \
+		if [ ! -f config/$$env.json ]; then \
+			cp config/$$env.example.json config/$$env.json && echo "config/$$env.json создан из примера"; \
+		fi; \
+	done
+
 # ==== DEVELOPMENT ====
 
 .PHONY: run

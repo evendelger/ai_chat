@@ -1,7 +1,6 @@
+import 'package:ai_chat/src/feature/app/router/app_routes.dart';
+import 'package:ai_chat/src/feature/auth/router/auth_routes.dart';
 import 'package:auto_route/auto_route.dart';
-
-import 'package:flutter_starter/src/feature/app/router/app_routes.dart';
-import 'package:flutter_starter/src/feature/auth/router/auth_routes.dart';
 
 @AutoRouterConfig(
   replaceInRouteName: 'Screen|Page|Shell|Sheet,Route',

@@ -97,14 +97,14 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In ru, this message translates to:
-  /// **'Flutter Starter'**
+  /// **'AI Chat'**
   String get appName;
 
-  /// No description provided for @homeLabel.
+  /// No description provided for @chatLabel.
   ///
   /// In ru, this message translates to:
-  /// **'Главная'**
-  String get homeLabel;
+  /// **'Чат'**
+  String get chatLabel;
 
   /// No description provided for @emptyText.
   ///

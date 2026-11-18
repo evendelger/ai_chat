@@ -1,4 +1,4 @@
-import 'package:flutter_starter/src/core/database/database.dart';
+import 'package:ai_chat/src/core/database/database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 part 'preferences_entries.dart';

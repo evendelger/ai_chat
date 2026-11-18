@@ -1,6 +1,6 @@
+import 'package:ai_chat/src/core/constant/gen/assets.gen.dart';
+import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/constant/gen/assets.gen.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
 
 class AppCheckbox extends StatelessWidget {
   const AppCheckbox({

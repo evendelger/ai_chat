@@ -1,8 +1,8 @@
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/widget/app_checkbox.dart';
 import 'package:collection/collection.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/widget/app_checkbox.dart';
 
 class AppMultiDropdownButton<T> extends StatefulWidget {
   const AppMultiDropdownButton({

@@ -1,6 +1,6 @@
+import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
 
 /// {@template app_card}
 /// AppCard widget

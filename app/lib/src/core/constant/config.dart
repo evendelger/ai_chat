@@ -1,6 +1,6 @@
 import 'dart:io' show Platform;
 
-import 'package:flutter/widgets.dart' show Size;
+import 'package:flutter/widgets.dart' show Size, visibleForTesting;
 
 /// Конфигурация приложения
 abstract base class Config {
@@ -10,7 +10,20 @@ abstract base class Config {
   );
 
   /// Base url for api.
-  static const apiBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static final apiBaseUrl = _resolveLocalhost(
+    const String.fromEnvironment('API_BASE_URL'),
+  );
+
+  /// Адрес WebSocket-эндпоинта сервера (`ws://…/ws`, `wss://…/ws`)
+  static final wsUrl = _resolveLocalhost(
+    const String.fromEnvironment('WS_URL'),
+  );
+
+  /// Общий токен приложения для `Authorization: Bearer`.
+  ///
+  /// Извлекаем из сборки: защищает квоту LLM от случайных людей,
+  /// но не от атакующего.
+  static const appToken = String.fromEnvironment('APP_TOKEN');
 
   /// Support url.
   static const supportUrl = String.fromEnvironment('SUPPORT_URL');
@@ -24,10 +37,10 @@ abstract base class Config {
       : const String.fromEnvironment('PLAY_STORE_URL');
 
   /// Application name
-  static const appName = 'Flutter Starter';
+  static const appName = 'AI Chat';
 
   /// Префикс ключей в SharedPreferences
-  static const prefsNamespace = 'flutter_starter';
+  static const prefsNamespace = 'ai_chat';
 
   /// DB file name
   static const dbName = 'app_database.db';
@@ -40,6 +53,25 @@ abstract base class Config {
 
   /// Дефолтные значение для длительности анимации
   static const animationDuration = Duration(milliseconds: 250);
+
+  static String _resolveLocalhost(String url) =>
+      replaceLocalhost(url, isAndroid: Platform.isAndroid);
+
+  /// Подменяет `localhost` в [url] на `10.0.2.2`, если [isAndroid].
+  ///
+  /// Android-эмулятор видит хост-машину по адресу `10.0.2.2`, а `localhost`
+  /// у него — сам эмулятор. iOS-симулятор видит Mac по `localhost`, поэтому
+  /// там адрес не меняется. Реальному устройству нужен локальный IP Mac —
+  /// его подмена не трогает.
+  @visibleForTesting
+  static String replaceLocalhost(String url, {required bool isAndroid}) {
+    if (!isAndroid) return url;
+    final uri = Uri.tryParse(url);
+    if (uri == null || !_localHosts.contains(uri.host)) return url;
+    return uri.replace(host: '10.0.2.2').toString();
+  }
+
+  static const _localHosts = {'localhost', '127.0.0.1'};
 }
 
 /// Конфигурация UI

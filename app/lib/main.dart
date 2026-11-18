@@ -1,3 +1,3 @@
-import 'package:flutter_starter/src/feature/app/logic/runner.dart';
+import 'package:ai_chat/src/feature/app/logic/runner.dart';
 
 void main() => MainRunner.run();

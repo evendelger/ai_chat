@@ -1,5 +1,5 @@
+import 'package:ai_chat/src/core/model/model.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_starter/src/core/model/model.dart';
 
 extension DioX on DioException {
   static const _networkErrorTypes = {

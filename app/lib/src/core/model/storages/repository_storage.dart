@@ -1,12 +1,12 @@
+import 'package:ai_chat/src/core/database/drift/app_database.dart';
+import 'package:ai_chat/src/feature/auth/data/repositories/auth_repository.dart';
+import 'package:ai_chat/src/feature/auth/data/repositories/token_storage.dart';
+import 'package:ai_chat/src/feature/notification/data/notifications_repository.dart';
+import 'package:ai_chat/src/feature/settings/data/repository/settings_repository.dart';
+import 'package:ai_chat/src/feature/settings/database/settings_dao.dart';
+import 'package:ai_chat/src/feature/user/data/repository/user_repository.dart';
 import 'package:client_api/client_api.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_starter/src/core/database/drift/app_database.dart';
-import 'package:flutter_starter/src/feature/auth/data/repositories/auth_repository.dart';
-import 'package:flutter_starter/src/feature/auth/data/repositories/token_storage.dart';
-import 'package:flutter_starter/src/feature/notification/data/notifications_repository.dart';
-import 'package:flutter_starter/src/feature/settings/data/repository/settings_repository.dart';
-import 'package:flutter_starter/src/feature/settings/database/settings_dao.dart';
-import 'package:flutter_starter/src/feature/user/data/repository/user_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class IRepositoryStorage {

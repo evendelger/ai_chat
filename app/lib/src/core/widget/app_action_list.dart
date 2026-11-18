@@ -1,7 +1,7 @@
+import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
 
 class AppActionList<T> extends StatelessWidget {
   const AppActionList({

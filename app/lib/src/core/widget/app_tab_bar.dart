@@ -1,5 +1,5 @@
+import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
 
 class AppTabBar extends StatelessWidget {
   const AppTabBar({required this.tabs, required this.controller, super.key});

@@ -1,10 +1,10 @@
+import 'package:ai_chat/src/core/constant/constant.dart';
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/theme/app_animations.dart';
+import 'package:ai_chat/src/feature/app/model/nav_item.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/constant/constant.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/theme/app_animations.dart';
-import 'package:flutter_starter/src/feature/app/model/nav_item.dart';
 
 /// {@template app_bottom_nav_bar}
 /// Нижняя панель навигации
@@ -24,7 +24,7 @@ class AppBottomNavBar extends StatelessWidget {
   static List<NavItem> items(AppLocalizations l10n) => [
     NavItem(
       icon: Assets.icons.home,
-      title: l10n.homeLabel,
+      title: l10n.chatLabel,
     ),
     // Новый элемент добавляется сюда и в `MainShell`
   ];

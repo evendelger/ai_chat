@@ -1,8 +1,8 @@
+import 'package:ai_chat/src/core/bloc/bloc.dart';
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_starter/src/core/bloc/bloc.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/widget/widget.dart';
 
 class AppPaginatedCustomScrollView<T, P> extends StatefulWidget {
   const AppPaginatedCustomScrollView({

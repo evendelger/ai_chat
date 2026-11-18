@@ -1,4 +1,4 @@
-package com.example.flutterstarter
+package com.evendelger.aichat
 
 import io.flutter.embedding.android.FlutterActivity
 

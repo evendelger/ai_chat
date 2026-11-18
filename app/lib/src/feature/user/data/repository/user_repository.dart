@@ -1,10 +1,10 @@
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/feature/user/data/mappers/user_api_mapper.dart';
+import 'package:ai_chat/src/feature/user/database/dao/user_dao.dart';
+import 'package:ai_chat/src/feature/user/model/user.dart';
+import 'package:ai_chat/src/feature/user/model/user_exception.dart';
 import 'package:client_api/client_api.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/feature/user/data/mappers/user_api_mapper.dart';
-import 'package:flutter_starter/src/feature/user/database/dao/user_dao.dart';
-import 'package:flutter_starter/src/feature/user/model/user.dart';
-import 'package:flutter_starter/src/feature/user/model/user_exception.dart';
 
 abstract interface class IUserRepository {
   Future<User> getUserData();

@@ -1,9 +1,9 @@
+import 'package:ai_chat/src/core/utils/device_app_info_service.dart';
+import 'package:ai_chat/src/core/utils/logger.dart';
+import 'package:ai_chat/src/feature/settings/database/settings_dao.dart';
+import 'package:ai_chat/src/feature/settings/enum/theme_type.dart';
+import 'package:ai_chat/src/feature/settings/model/settings_data.dart';
 import 'package:client_api/client_api.dart';
-import 'package:flutter_starter/src/core/utils/device_app_info_service.dart';
-import 'package:flutter_starter/src/core/utils/logger.dart';
-import 'package:flutter_starter/src/feature/settings/database/settings_dao.dart';
-import 'package:flutter_starter/src/feature/settings/enum/theme_type.dart';
-import 'package:flutter_starter/src/feature/settings/model/settings_data.dart';
 
 abstract interface class ISettingsRepository {
   SettingsData get defaultData;

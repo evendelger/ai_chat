@@ -1,9 +1,9 @@
 import 'dart:io';
 
+import 'package:ai_chat/src/core/constant/constant.dart';
+import 'package:ai_chat/src/core/theme/app_colors.dart';
+import 'package:ai_chat/src/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/constant/constant.dart';
-import 'package:flutter_starter/src/core/theme/app_colors.dart';
-import 'package:flutter_starter/src/core/theme/app_typography.dart';
 
 /// Темы приложения
 abstract final class AppTheme {

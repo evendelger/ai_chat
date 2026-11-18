@@ -1,6 +1,6 @@
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/feature/user/model/user_exception.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/feature/user/model/user_exception.dart';
 
 extension UserExceptionLocalizedX on UserException {
   String localizedUser(BuildContext context) {

@@ -1,8 +1,8 @@
+import 'package:ai_chat/src/core/constant/constant.dart';
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/widget/app_rounded_icon_button.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/constant/constant.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/widget/app_rounded_icon_button.dart';
 
 /// Обёртка для содержимого bottom sheet: drag-handle сверху + дочерний виджет.
 class AppSheetBody extends StatelessWidget {

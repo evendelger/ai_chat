@@ -1,13 +1,13 @@
 import 'dart:async';
 
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/extension/src/app_exception_localized_ext.dart';
+import 'package:ai_chat/src/core/widget/widget.dart';
+import 'package:ai_chat/src/feature/auth/scope/auth_scope.dart';
+import 'package:ai_chat/src/feature/user/bloc/user_bloc.dart';
+import 'package:ai_chat/src/feature/user/model/user.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/extension/src/app_exception_localized_ext.dart';
-import 'package:flutter_starter/src/core/widget/widget.dart';
-import 'package:flutter_starter/src/feature/auth/scope/auth_scope.dart';
-import 'package:flutter_starter/src/feature/user/bloc/user_bloc.dart';
-import 'package:flutter_starter/src/feature/user/model/user.dart';
 
 /// {@template user_scope}
 /// Scope текущего пользователя.

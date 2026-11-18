@@ -1,7 +1,6 @@
+import 'package:ai_chat/src/core/router/router.dart';
+import 'package:ai_chat/src/feature/chat/router/chat_routes.dart';
 import 'package:auto_route/auto_route.dart';
-
-import 'package:flutter_starter/src/core/router/router.dart';
-import 'package:flutter_starter/src/feature/home/router/home_route.dart';
 
 /// {@template main_routes}
 /// Роуты для фичи главного экрана с табами
@@ -28,7 +27,7 @@ final class MainRoutes {
           children: [
             // Табы главного экрана.
             // Новая вкладка добавляется сюда: `...<Feature>Routes.tabRoutes`
-            ...HomeRoutes.tabRoutes,
+            ...ChatRoutes.tabRoutes,
           ],
         ),
         // Full-screen роуты от всех фич — пушатся поверх табов

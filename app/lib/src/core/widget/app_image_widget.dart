@@ -1,7 +1,7 @@
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/widget/widget.dart';
 
 /// {@macro app_image_widget}
 /// Виджет изображения с кэшированием

@@ -1,9 +1,9 @@
+import 'package:ai_chat/src/core/constant/constant.dart';
+import 'package:ai_chat/src/core/database/database.dart';
+import 'package:ai_chat/src/core/model/model.dart';
+import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/constant/constant.dart';
-import 'package:flutter_starter/src/core/database/database.dart';
-import 'package:flutter_starter/src/core/model/model.dart';
-import 'package:flutter_starter/src/core/widget/widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 extension BuildContextX on BuildContext {

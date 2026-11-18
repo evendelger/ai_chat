@@ -1,8 +1,8 @@
 import 'dart:io';
 
+import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
 
 /// {@template app_loader}
 /// Индикатор загрузки

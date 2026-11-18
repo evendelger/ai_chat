@@ -1,11 +1,11 @@
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/widget/widget.dart';
+import 'package:ai_chat/src/feature/settings/bloc/settings_bloc.dart';
+import 'package:ai_chat/src/feature/settings/enum/theme_type.dart';
+import 'package:ai_chat/src/feature/settings/model/app_device_info.dart';
+import 'package:ai_chat/src/feature/settings/model/settings_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/widget/widget.dart';
-import 'package:flutter_starter/src/feature/settings/bloc/settings_bloc.dart';
-import 'package:flutter_starter/src/feature/settings/enum/theme_type.dart';
-import 'package:flutter_starter/src/feature/settings/model/app_device_info.dart';
-import 'package:flutter_starter/src/feature/settings/model/settings_data.dart';
 import 'package:pub_semver/pub_semver.dart';
 
 AppThemeType _theme(SettingsState state) => state.data.themeType;

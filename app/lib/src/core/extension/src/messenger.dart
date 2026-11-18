@@ -1,11 +1,11 @@
+import 'package:ai_chat/src/core/constant/constant.dart';
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/router/router.dart';
+import 'package:ai_chat/src/core/theme/theme.dart';
+import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_starter/src/core/constant/constant.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/router/router.dart';
-import 'package:flutter_starter/src/core/theme/theme.dart';
-import 'package:flutter_starter/src/core/widget/widget.dart';
 import 'package:share_plus/share_plus.dart';
 
 enum MessageType {

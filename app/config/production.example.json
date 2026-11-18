@@ -1,0 +1,10 @@
+{
+  "ENVIRONMENT": "production",
+  "API_BASE_URL": "https://example.com/api/",
+  "WS_URL": "wss://example.com/ws",
+  "APP_TOKEN": "",
+  "SITE_URL": "https://example.com",
+  "SUPPORT_URL": "",
+  "APP_STORE_URL": "",
+  "PLAY_STORE_URL": ""
+}

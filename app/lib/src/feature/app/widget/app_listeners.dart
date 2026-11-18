@@ -1,8 +1,8 @@
+import 'package:ai_chat/src/feature/auth/bloc/auth_bloc.dart';
+import 'package:ai_chat/src/feature/settings/bloc/settings_bloc.dart';
+import 'package:ai_chat/src/feature/settings/scope/settings_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_starter/src/feature/auth/bloc/auth_bloc.dart';
-import 'package:flutter_starter/src/feature/settings/bloc/settings_bloc.dart';
-import 'package:flutter_starter/src/feature/settings/scope/settings_scope.dart';
 
 /// {@template app_listeners}
 /// Провайдер для слушателей

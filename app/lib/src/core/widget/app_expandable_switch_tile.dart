@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:ai_chat/src/core/constant/constant.dart';
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/theme/theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/constant/constant.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/theme/theme.dart';
 
 class AppExpandableSwitchTile extends StatefulWidget {
   const AppExpandableSwitchTile({

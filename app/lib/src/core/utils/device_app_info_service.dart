@@ -1,7 +1,7 @@
+import 'package:ai_chat/src/feature/settings/model/app_device_info.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_starter/src/feature/settings/model/app_device_info.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 // Сервис для получения информации о приложении

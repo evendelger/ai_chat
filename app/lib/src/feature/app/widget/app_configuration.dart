@@ -1,10 +1,10 @@
 import 'dart:ui' show lerpDouble;
 
+import 'package:ai_chat/src/core/constant/constant.dart';
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/router/router.dart';
+import 'package:ai_chat/src/core/theme/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/constant/constant.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/router/router.dart';
-import 'package:flutter_starter/src/core/theme/theme.dart';
 
 class AppConfiguration extends StatelessWidget {
   const AppConfiguration({super.key});

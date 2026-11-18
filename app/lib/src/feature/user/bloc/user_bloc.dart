@@ -1,12 +1,12 @@
 import 'dart:async';
 
+import 'package:ai_chat/src/core/model/model.dart';
+import 'package:ai_chat/src/feature/auth/data/repositories/auth_repository.dart';
+import 'package:ai_chat/src/feature/user/data/repository/user_repository.dart';
+import 'package:ai_chat/src/feature/user/model/user.dart';
+import 'package:ai_chat/src/feature/user/model/user_exception.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart' as bloc_concurrency;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_starter/src/core/model/model.dart';
-import 'package:flutter_starter/src/feature/auth/data/repositories/auth_repository.dart';
-import 'package:flutter_starter/src/feature/user/data/repository/user_repository.dart';
-import 'package:flutter_starter/src/feature/user/model/user.dart';
-import 'package:flutter_starter/src/feature/user/model/user_exception.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'user_bloc.freezed.dart';

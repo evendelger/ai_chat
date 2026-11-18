@@ -9,10 +9,10 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appName => 'Flutter Starter';
+  String get appName => 'AI Chat';
 
   @override
-  String get homeLabel => 'Главная';
+  String get chatLabel => 'Чат';
 
   @override
   String get emptyText => 'Здесь пока пусто';

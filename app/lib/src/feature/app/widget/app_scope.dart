@@ -1,7 +1,7 @@
+import 'package:ai_chat/src/feature/auth/scope/auth_scope.dart';
+import 'package:ai_chat/src/feature/settings/scope/settings_scope.dart';
+import 'package:ai_chat/src/feature/user/model/user.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/feature/auth/scope/auth_scope.dart';
-import 'package:flutter_starter/src/feature/settings/scope/settings_scope.dart';
-import 'package:flutter_starter/src/feature/user/model/user.dart';
 
 /// {@template app_scope}
 /// Scope для всего приложения

@@ -1,9 +1,9 @@
+import 'package:ai_chat/src/core/model/model.dart';
+import 'package:ai_chat/src/core/widget/widget.dart';
+import 'package:ai_chat/src/feature/app/widget/app_configuration.dart';
+import 'package:ai_chat/src/feature/app/widget/app_scope.dart';
+import 'package:ai_chat/src/feature/user/model/user.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/model/model.dart';
-import 'package:flutter_starter/src/core/widget/widget.dart';
-import 'package:flutter_starter/src/feature/app/widget/app_configuration.dart';
-import 'package:flutter_starter/src/feature/app/widget/app_scope.dart';
-import 'package:flutter_starter/src/feature/user/model/user.dart';
 
 class AppRoot extends StatelessWidget {
   const AppRoot({

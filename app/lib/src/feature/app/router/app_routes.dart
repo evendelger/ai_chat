@@ -1,7 +1,6 @@
+import 'package:ai_chat/src/core/router/router.dart';
+import 'package:ai_chat/src/feature/app/router/main_routes.dart';
 import 'package:auto_route/auto_route.dart';
-
-import 'package:flutter_starter/src/core/router/router.dart';
-import 'package:flutter_starter/src/feature/app/router/main_routes.dart';
 
 /// {@template app_routes}
 /// Корневой роут приложения.

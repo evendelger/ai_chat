@@ -1,9 +1,9 @@
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/widget/scope/bloc_scope.dart';
+import 'package:ai_chat/src/feature/auth/bloc/auth_bloc.dart';
+import 'package:ai_chat/src/feature/user/model/user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/widget/scope/bloc_scope.dart';
-import 'package:flutter_starter/src/feature/auth/bloc/auth_bloc.dart';
-import 'package:flutter_starter/src/feature/user/model/user.dart';
 
 class AuthScope extends StatelessWidget {
   const AuthScope({

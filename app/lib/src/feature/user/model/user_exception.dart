@@ -1,4 +1,4 @@
-import 'package:flutter_starter/src/core/model/model.dart';
+import 'package:ai_chat/src/core/model/model.dart';
 
 enum UserErrorType { unknown, updateData, getData }
 

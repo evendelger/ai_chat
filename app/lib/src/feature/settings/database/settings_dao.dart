@@ -1,4 +1,4 @@
-import 'package:flutter_starter/src/core/database/shared_preferences/typed_preferences_dao.dart';
+import 'package:ai_chat/src/core/database/shared_preferences/typed_preferences_dao.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class ISettingsDao {

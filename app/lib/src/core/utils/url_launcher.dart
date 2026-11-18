@@ -1,4 +1,4 @@
-import 'package:flutter_starter/src/core/constant/config.dart';
+import 'package:ai_chat/src/core/constant/config.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 mixin UrlLauncher {
@@ -37,7 +37,7 @@ mixin UrlLauncher {
         ? '+7${phone.substring(1)}'
         : phone;
     try {
-      return _launchUrl(
+      return await _launchUrl(
         Uri.parse('https://api.whatsapp.com/send?phone=$prettyPhone'),
       );
     } on Object catch (_) {

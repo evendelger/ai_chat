@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:flutter_starter/src/core/database/database.dart';
-import 'package:flutter_starter/src/core/utils/logger.dart';
-import 'package:flutter_starter/src/feature/user/model/user.dart';
+import 'package:ai_chat/src/core/database/database.dart';
+import 'package:ai_chat/src/core/utils/logger.dart';
+import 'package:ai_chat/src/feature/user/model/user.dart';
 
 extension UserDbMapper on User {
   UserEntry toDb() {

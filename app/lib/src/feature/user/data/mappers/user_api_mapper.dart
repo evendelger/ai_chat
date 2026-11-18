@@ -1,5 +1,5 @@
+import 'package:ai_chat/src/feature/user/model/user.dart';
 import 'package:client_api/client_api.dart';
-import 'package:flutter_starter/src/feature/user/model/user.dart';
 
 extension UserApiMapper on UserDto {
   User toDomain() => User(

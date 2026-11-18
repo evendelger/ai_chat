@@ -1,4 +1,4 @@
-import 'package:flutter_starter/src/core/constant/constant.dart';
+import 'package:ai_chat/src/core/constant/constant.dart';
 
 class NavItem {
   const NavItem({

@@ -1,7 +1,7 @@
+import 'package:ai_chat/src/feature/settings/data/repository/settings_repository.dart';
+import 'package:ai_chat/src/feature/settings/enum/theme_type.dart';
+import 'package:ai_chat/src/feature/settings/model/settings_data.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_starter/src/feature/settings/data/repository/settings_repository.dart';
-import 'package:flutter_starter/src/feature/settings/enum/theme_type.dart';
-import 'package:flutter_starter/src/feature/settings/model/settings_data.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'settings_bloc.freezed.dart';

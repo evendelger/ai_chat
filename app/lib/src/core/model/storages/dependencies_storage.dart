@@ -1,12 +1,12 @@
+import 'package:ai_chat/src/core/api/api_client.dart';
+import 'package:ai_chat/src/core/api/auth_interceptor.dart';
+import 'package:ai_chat/src/core/constant/config.dart';
+import 'package:ai_chat/src/core/database/database.dart';
+import 'package:ai_chat/src/core/utils/logger.dart';
+import 'package:ai_chat/src/feature/auth/data/repositories/token_storage.dart';
 import 'package:client_api/client_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:flutter_starter/src/core/api/api_client.dart';
-import 'package:flutter_starter/src/core/api/auth_interceptor.dart';
-import 'package:flutter_starter/src/core/constant/config.dart';
-import 'package:flutter_starter/src/core/database/database.dart';
-import 'package:flutter_starter/src/core/utils/logger.dart';
-import 'package:flutter_starter/src/feature/auth/data/repositories/token_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class IDependenciesStorage {

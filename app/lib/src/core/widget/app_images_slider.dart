@@ -1,8 +1,8 @@
+import 'package:ai_chat/src/core/constant/config.dart';
+import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/constant/config.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
-import 'package:flutter_starter/src/core/widget/widget.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 /// {@template images_slider}

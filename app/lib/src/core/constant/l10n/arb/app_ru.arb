@@ -1,8 +1,8 @@
 {
   "@@locale": "ru",
-  "appName": "Flutter Starter",
+  "appName": "AI Chat",
 
-  "homeLabel": "Главная",
+  "chatLabel": "Чат",
   "emptyText": "Здесь пока пусто",
 
   "darkThemeLabel": "Темная тема",

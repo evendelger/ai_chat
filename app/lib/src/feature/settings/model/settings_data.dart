@@ -1,5 +1,5 @@
-import 'package:flutter_starter/src/feature/settings/enum/theme_type.dart';
-import 'package:flutter_starter/src/feature/settings/model/app_device_info.dart';
+import 'package:ai_chat/src/feature/settings/enum/theme_type.dart';
+import 'package:ai_chat/src/feature/settings/model/app_device_info.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:pub_semver/pub_semver.dart';
 

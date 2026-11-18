@@ -1,6 +1,8 @@
 {
   "ENVIRONMENT": "development",
-  "API_BASE_URL": "https://dev.example.com/api/",
+  "API_BASE_URL": "http://localhost:8080/api/",
+  "WS_URL": "ws://localhost:8080/ws",
+  "APP_TOKEN": "dev",
   "SITE_URL": "https://example.com",
   "SUPPORT_URL": "",
   "APP_STORE_URL": "",

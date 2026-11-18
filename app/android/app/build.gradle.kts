@@ -13,7 +13,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.example.flutterstarter"
+    namespace = "com.evendelger.aichat"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.flutterstarter"
+        applicationId = "com.evendelger.aichat"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -58,11 +58,11 @@ android {
             dimension = "default"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            manifestPlaceholders["appName"] = "Flutter Starter (dev)"
+            manifestPlaceholders["appName"] = "AI Chat (dev)"
         }
         create("production") {
             dimension = "default"
-            manifestPlaceholders["appName"] = "Flutter Starter"
+            manifestPlaceholders["appName"] = "AI Chat"
         }
     }
 }

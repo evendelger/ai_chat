@@ -1,33 +1,33 @@
-# Flutter Starter
+# AI Chat — Flutter-клиент
 
 [![style: very good analysis][very_good_analysis_badge]][very_good_analysis_link]
 
-Шаблон Flutter-приложения: слоистая feature-архитектура, BLoC, DI через scope,
-Auto Route, Drift, Retrofit-клиент, тема и набор базовых виджетов.
-Из функционала — только главный экран; всё остальное готово к наращиванию.
+Клиент чата с LLM: ответы стримятся по WebSocket, чаты и история хранятся
+на Go-сервере (`../server`). Архитектура — из шаблона `flutter_starter`:
+слоистая feature-архитектура, BLoC, DI через scope, Auto Route, Drift,
+Retrofit-клиент.
+
+План, протокол и шаги: [../docs/PLAN.md](../docs/PLAN.md).
 
 ---
 
-## Новый проект из шаблона 🚀
+## Первый запуск
 
 ```sh
-make rename NAME=my_app BUNDLE_ID=com.company.myapp APP_NAME="My App" DOMAIN=myapp.com
+make config                                   # config/*.json из *.example.json
+cd ../server && cp .env.example .env && make run   # сервер с mock-провайдером
+cd ../app && fvm flutter pub get && make runner
+make run
 ```
 
-Команда переименует Dart-пакет и все импорты, `Config.appName`, namespace
-SharedPreferences, Android `namespace`/`applicationId`/`MainActivity`,
-iOS bundle id и отображаемое имя, схему и домен deep links, после чего
-выполнит `pub get`, `gen-l10n` и `build_runner`.
+`config/development.json` и `config/production.json` в `.gitignore`: в них
+`APP_TOKEN`. В git лежат `config/*.example.json`.
 
-Дальше вручную:
+Адрес сервера в dev:
 
-1. **Переписать `CLAUDE.md`** — в нём шаблонная рамка, которая мешает работе над реальным проектом
-2. `config/development.json` и `config/production.json` — `API_BASE_URL` и прочие ссылки
-3. Иконка приложения и splash (`assets/`), затем `make splash`
-4. Эндпоинты в `packages/client_api` под своё API
-5. Push-уведомления — если нужны (см. ниже)
-
-Полный порядок действий: [docs/NEW_PROJECT.md](docs/NEW_PROJECT.md).
+- iOS-симулятор — `localhost`;
+- Android-эмулятор — `localhost` подменяется на `10.0.2.2` в `Config`;
+- реальный телефон — локальный IP Mac в `config/development.json`.
 
 ## Запуск
 
@@ -75,7 +75,7 @@ lib/src/
   feature/
     app/         # bootstrap, корневые роуты, оболочка с табами
     auth/        # авторизация — необязательна, см. ниже
-    home/        # единственный экран
+    chat/        # экран диалога
     notification/# push-уведомления — код есть, но не инициализируется
     settings/    # тема, версия приложения, конфиг
     user/        # текущий пользователь
@@ -83,7 +83,7 @@ lib/src/
 
 ### Авторизация
 
-По умолчанию **необязательна**: приложение стартует сразу на главном экране,
+Не используется: приложение стартует сразу на экране чата,
 неавторизованный пользователь — штатный «гость» (`UserScope.userOf` вернёт `null`).
 
 Чтобы сделать вход обязательным:
@@ -110,7 +110,7 @@ lib/src/
 
 ### Новая вкладка
 
-1. Создать фичу с `router/`, `view/` по образцу `feature/home`
+1. Создать фичу с `router/`, `view/` по образцу `feature/chat`
 2. Добавить `...<Feature>Routes.tabRoutes` в `MainRoutes.routes`
 3. Добавить роут в `MainShell._tabs` и элемент в `AppBottomNavBar.items`
    (панель появляется автоматически, когда вкладок больше одной)
@@ -125,7 +125,7 @@ ARB-файлы: `lib/src/core/constant/l10n/arb/`, шаблон — `app_ru.arb`
 
 ```dart
 final l10n = context.l10n;
-return Text(l10n.homeLabel);
+return Text(l10n.chatLabel);
 ```
 
 Новая локаль: добавить `app_<locale>.arb` рядом с шаблоном и внести локаль

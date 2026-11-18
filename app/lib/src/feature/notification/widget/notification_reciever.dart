@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:ai_chat/src/core/utils/logger.dart';
+import 'package:ai_chat/src/feature/notification/service/notification_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_starter/src/core/utils/logger.dart';
-import 'package:flutter_starter/src/feature/notification/service/notification_service.dart';
 
 /// {@template notification_reciever}
 /// Обработчик уведомлений

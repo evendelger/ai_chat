@@ -1,6 +1,6 @@
+import 'package:ai_chat/src/core/constant/config.dart';
+import 'package:ai_chat/src/core/utils/logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_starter/src/core/constant/config.dart';
-import 'package:flutter_starter/src/core/utils/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class ISharedPreferencesDao implements SharedPreferences {

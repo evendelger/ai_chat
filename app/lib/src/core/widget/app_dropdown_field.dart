@@ -1,7 +1,7 @@
+import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:collection/collection.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_starter/src/core/extension/extension.dart';
 
 class AppDropdownField<T> extends StatefulWidget {
   const AppDropdownField({

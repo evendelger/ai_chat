@@ -1,7 +1,7 @@
 <manifest
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.example.flutterstarter">
+    package="com.evendelger.aichat">
   <uses-permission android:name="android.permission.INTERNET" />
   <application
       android:label="${appName}"
@@ -40,7 +40,7 @@
             autoVerify="true" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="flutterstarter" />
+        <data android:scheme="aichat" />
       </intent-filter>
 
     </activity>

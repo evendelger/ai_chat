@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:ai_chat/src/core/utils/utils.dart';
+import 'package:ai_chat/src/feature/auth/data/repositories/auth_repository.dart';
+import 'package:ai_chat/src/feature/user/model/user.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_starter/src/core/utils/utils.dart';
-import 'package:flutter_starter/src/feature/auth/data/repositories/auth_repository.dart';
-import 'package:flutter_starter/src/feature/user/model/user.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'auth_bloc.freezed.dart';

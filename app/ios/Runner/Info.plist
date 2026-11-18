@@ -20,7 +20,7 @@
 		<string>ru</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>Flutter Starter</string>
+	<string>AI Chat</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -36,7 +36,7 @@
 			<string>${BUNDLE_ID}</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>flutterstarter</string>
+				<string>aichat</string>
 			</array>
 		</dict>
 	</array>
@@ -52,7 +52,11 @@
 	<dict>
 		<key>NSAllowsArbitraryLoadsInWebContent</key>
 		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
 	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Доступ к локальной сети нужен, чтобы подключиться к серверу чата на компьютере разработчика</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

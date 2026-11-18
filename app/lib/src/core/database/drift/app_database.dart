@@ -1,8 +1,8 @@
-import 'package:drift/drift.dart';
-import 'package:flutter_starter/src/core/database/drift/connection/open_connection_io.dart'
+import 'package:ai_chat/src/core/database/drift/connection/open_connection_io.dart'
     as connection;
-import 'package:flutter_starter/src/feature/user/database/dao/user_dao.dart';
-import 'package:flutter_starter/src/feature/user/database/table/users.dart';
+import 'package:ai_chat/src/feature/user/database/dao/user_dao.dart';
+import 'package:ai_chat/src/feature/user/database/table/users.dart';
+import 'package:drift/drift.dart';
 
 part 'app_database.g.dart';
 

@@ -1,6 +1,5 @@
+import 'package:ai_chat/src/core/router/router.dart';
 import 'package:auto_route/auto_route.dart';
-
-import 'package:flutter_starter/src/core/router/router.dart';
 
 /// {@template auth_routes}
 /// Роуты для фичи авторизации.

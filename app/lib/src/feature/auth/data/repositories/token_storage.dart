@@ -1,5 +1,5 @@
+import 'package:ai_chat/src/feature/auth/extension/token_storage_x.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:flutter_starter/src/feature/auth/extension/token_storage_x.dart';
 
 /// Хранилище токена авторизации
 abstract interface class ITokenStorage {

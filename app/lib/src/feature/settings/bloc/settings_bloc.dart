@@ -11,11 +11,8 @@ part 'settings_state.dart';
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   SettingsBloc({required ISettingsRepository settingsRepository})
     : _settingsRepository = settingsRepository,
-      super(SettingsState.idle(data: settingsRepository.defaultData)) {
+      super(SettingsState(data: settingsRepository.data)) {
     on<_SettingsEventSetTheme>(_setTheme);
-    on<_SettingsEventIncrementEntryCount>(_incrementEntryCount);
-    on<_SettingsEventSetOnboardingPassed>(_onSetOnboardingPassed);
-    on<_SettingsEventGetData>(_getData);
   }
 
   final ISettingsRepository _settingsRepository;
@@ -24,42 +21,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     _SettingsEventSetTheme event,
     Emitter<SettingsState> emit,
   ) async {
-    final data = state.data.copyWith(themeType: event.themeType);
     await _settingsRepository.setTheme(event.themeType);
-    emit(state.copyWith(data: data));
-  }
-
-  Future<void> _incrementEntryCount(
-    _SettingsEventIncrementEntryCount event,
-    Emitter<SettingsState> emit,
-  ) async {
-    final newValue = state.data.entryCount + 1;
-    await _settingsRepository.setEntry(newValue);
-    final data = state.data.copyWith(entryCount: newValue);
-    emit(state.copyWith(data: data));
-  }
-
-  Future<void> _onSetOnboardingPassed(
-    _SettingsEventSetOnboardingPassed event,
-    Emitter<SettingsState> emit,
-  ) async {
-    final data = state.data.copyWith(isOnboardingPassed: event.isPassed);
-    await _settingsRepository.setOnboardingPassed(isPassed: event.isPassed);
-    emit(state.copyWith(data: data));
-  }
-
-  Future<void> _getData(
-    _SettingsEventGetData event,
-    Emitter<SettingsState> emit,
-  ) async {
-    emit(SettingsState.loading(data: state.data));
-
-    final data = await _settingsRepository.getData();
-
-    if (data.isUpdateAvailable) {
-      emit(SettingsState.appNeedToUpdate(data: data));
-    }
-
-    return emit(SettingsState.idle(data: data));
+    emit(state.copyWith(data: state.data.copyWith(themeType: event.themeType)));
   }
 }

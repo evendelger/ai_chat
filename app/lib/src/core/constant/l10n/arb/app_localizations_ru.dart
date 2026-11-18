@@ -24,7 +24,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lightThemeLabel => 'Светлая тема';
 
   @override
-  String get systemThemeLabel => 'Cистемная тема';
+  String get systemThemeLabel => 'Системная тема';
 
   @override
   String get yesLabel => 'Да';
@@ -39,9 +39,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionDelete => 'Удалить';
 
   @override
-  String get actionSave => 'Сохранить';
-
-  @override
   String get actionCancel => 'Отмена';
 
   @override
@@ -49,61 +46,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get actionRetry => 'Повторить';
-
-  @override
-  String get actionClearAll => 'Очистить все';
-
-  @override
-  String get actionUpdateNow => 'Обновить сейчас';
-
-  @override
-  String get actionUpdate => 'Обновить';
-
-  @override
-  String get actionSkip => 'Пропустить';
-
-  @override
-  String get actionNext => 'Далее';
-
-  @override
-  String get authorizationLabel => 'Авторизация';
-
-  @override
-  String get authorizationRequiredText =>
-      'Для просмотра необходимо авторизоваться';
-
-  @override
-  String get signUpLabel => 'Регистрация';
-
-  @override
-  String get exitButtonLabel => 'Выйти';
-
-  @override
-  String get nameLabel => 'Имя';
-
-  @override
-  String get lastNameLabel => 'Фамилия';
-
-  @override
-  String get patronymicNameLabel => 'Отчество';
-
-  @override
-  String get phoneNumberLabel => 'Номер телефона';
-
-  @override
-  String get emailLabel => 'E-mail';
-
-  @override
-  String get passwordLabel => 'Пароль';
-
-  @override
-  String get consentText =>
-      'Я принимаю условия <1>пользовательского соглашения</1>, <2>политики конфиденциальности</2> и <3>оферты</3>.';
-
-  @override
-  String overSomeSecondsText(String seconds) {
-    return 'через $seconds сек';
-  }
 
   @override
   String get error => 'Ошибка';
@@ -122,42 +64,4 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorEmptyText => 'Нет данных для отображения.';
-
-  @override
-  String get errorUserUpdate => 'Не удалось обновить данные пользователя';
-
-  @override
-  String get errorUserGet => 'Не удалось получить информацию о пользователе';
-
-  @override
-  String get errorAuthSignOut => 'Не удалось выйти из аккаунта';
-
-  @override
-  String get errorAuthSendCode => 'Не удалось отправить код';
-
-  @override
-  String get errorAuthVerifyCode => 'Неверный код или ошибка проверки';
-
-  @override
-  String get updateDialogMandatoryTitle => 'Требуется обновление!';
-
-  @override
-  String get updateDialogMandatorySubtitle =>
-      'Чтобы продолжить пользоваться приложением, необходимо установить новую версию. Обновление содержит важные улучшения безопасности и новые функции.';
-
-  @override
-  String get updateDialogMandatoryButton => 'Обновить сейчас';
-
-  @override
-  String get updateDialogSimpleTitle => 'Доступно новое обновление';
-
-  @override
-  String get updateDialogSimpleSubtitle =>
-      'Мы добавили удобные функции и улучшили стабильность работы. Обновите приложение, чтобы всё работало ещё быстрее и удобнее!';
-
-  @override
-  String get updateDialogSimpleButtonPrimary => 'Обновить';
-
-  @override
-  String get updateDialogSimpleButtonSecondary => 'Напомнить позже';
 }

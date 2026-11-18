@@ -1,15 +1,14 @@
-import 'package:ai_chat/src/feature/app/widget/app_listeners.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
+/// {@template main_wrapper_page}
+/// Обёртка ветки главного экрана с табами. Сюда добавляются scope и
+/// слушатели, общие для табов (`AutoRouteWrapper.wrappedRoute`).
+/// {@endtemplate}
 @RoutePage()
-class MainWrapperPage extends StatelessWidget implements AutoRouteWrapper {
+class MainWrapperPage extends StatelessWidget {
+  /// {@macro main_wrapper_page}
   const MainWrapperPage({super.key});
-
-  @override
-  Widget wrappedRoute(BuildContext context) {
-    return AppListeners(child: this);
-  }
 
   @override
   Widget build(BuildContext context) {

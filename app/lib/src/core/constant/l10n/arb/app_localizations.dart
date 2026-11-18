@@ -127,7 +127,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemThemeLabel.
   ///
   /// In ru, this message translates to:
-  /// **'Cистемная тема'**
+  /// **'Системная тема'**
   String get systemThemeLabel;
 
   /// No description provided for @yesLabel.
@@ -154,12 +154,6 @@ abstract class AppLocalizations {
   /// **'Удалить'**
   String get actionDelete;
 
-  /// No description provided for @actionSave.
-  ///
-  /// In ru, this message translates to:
-  /// **'Сохранить'**
-  String get actionSave;
-
   /// No description provided for @actionCancel.
   ///
   /// In ru, this message translates to:
@@ -177,108 +171,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Повторить'**
   String get actionRetry;
-
-  /// No description provided for @actionClearAll.
-  ///
-  /// In ru, this message translates to:
-  /// **'Очистить все'**
-  String get actionClearAll;
-
-  /// No description provided for @actionUpdateNow.
-  ///
-  /// In ru, this message translates to:
-  /// **'Обновить сейчас'**
-  String get actionUpdateNow;
-
-  /// No description provided for @actionUpdate.
-  ///
-  /// In ru, this message translates to:
-  /// **'Обновить'**
-  String get actionUpdate;
-
-  /// No description provided for @actionSkip.
-  ///
-  /// In ru, this message translates to:
-  /// **'Пропустить'**
-  String get actionSkip;
-
-  /// No description provided for @actionNext.
-  ///
-  /// In ru, this message translates to:
-  /// **'Далее'**
-  String get actionNext;
-
-  /// No description provided for @authorizationLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Авторизация'**
-  String get authorizationLabel;
-
-  /// No description provided for @authorizationRequiredText.
-  ///
-  /// In ru, this message translates to:
-  /// **'Для просмотра необходимо авторизоваться'**
-  String get authorizationRequiredText;
-
-  /// No description provided for @signUpLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Регистрация'**
-  String get signUpLabel;
-
-  /// No description provided for @exitButtonLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Выйти'**
-  String get exitButtonLabel;
-
-  /// No description provided for @nameLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Имя'**
-  String get nameLabel;
-
-  /// No description provided for @lastNameLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Фамилия'**
-  String get lastNameLabel;
-
-  /// No description provided for @patronymicNameLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Отчество'**
-  String get patronymicNameLabel;
-
-  /// No description provided for @phoneNumberLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Номер телефона'**
-  String get phoneNumberLabel;
-
-  /// No description provided for @emailLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'E-mail'**
-  String get emailLabel;
-
-  /// No description provided for @passwordLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Пароль'**
-  String get passwordLabel;
-
-  /// No description provided for @consentText.
-  ///
-  /// In ru, this message translates to:
-  /// **'Я принимаю условия <1>пользовательского соглашения</1>, <2>политики конфиденциальности</2> и <3>оферты</3>.'**
-  String get consentText;
-
-  /// No description provided for @overSomeSecondsText.
-  ///
-  /// In ru, this message translates to:
-  /// **'через {seconds} сек'**
-  String overSomeSecondsText(String seconds);
 
   /// No description provided for @error.
   ///
@@ -315,78 +207,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нет данных для отображения.'**
   String get errorEmptyText;
-
-  /// No description provided for @errorUserUpdate.
-  ///
-  /// In ru, this message translates to:
-  /// **'Не удалось обновить данные пользователя'**
-  String get errorUserUpdate;
-
-  /// No description provided for @errorUserGet.
-  ///
-  /// In ru, this message translates to:
-  /// **'Не удалось получить информацию о пользователе'**
-  String get errorUserGet;
-
-  /// No description provided for @errorAuthSignOut.
-  ///
-  /// In ru, this message translates to:
-  /// **'Не удалось выйти из аккаунта'**
-  String get errorAuthSignOut;
-
-  /// No description provided for @errorAuthSendCode.
-  ///
-  /// In ru, this message translates to:
-  /// **'Не удалось отправить код'**
-  String get errorAuthSendCode;
-
-  /// No description provided for @errorAuthVerifyCode.
-  ///
-  /// In ru, this message translates to:
-  /// **'Неверный код или ошибка проверки'**
-  String get errorAuthVerifyCode;
-
-  /// No description provided for @updateDialogMandatoryTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Требуется обновление!'**
-  String get updateDialogMandatoryTitle;
-
-  /// No description provided for @updateDialogMandatorySubtitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Чтобы продолжить пользоваться приложением, необходимо установить новую версию. Обновление содержит важные улучшения безопасности и новые функции.'**
-  String get updateDialogMandatorySubtitle;
-
-  /// No description provided for @updateDialogMandatoryButton.
-  ///
-  /// In ru, this message translates to:
-  /// **'Обновить сейчас'**
-  String get updateDialogMandatoryButton;
-
-  /// No description provided for @updateDialogSimpleTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Доступно новое обновление'**
-  String get updateDialogSimpleTitle;
-
-  /// No description provided for @updateDialogSimpleSubtitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Мы добавили удобные функции и улучшили стабильность работы. Обновите приложение, чтобы всё работало ещё быстрее и удобнее!'**
-  String get updateDialogSimpleSubtitle;
-
-  /// No description provided for @updateDialogSimpleButtonPrimary.
-  ///
-  /// In ru, this message translates to:
-  /// **'Обновить'**
-  String get updateDialogSimpleButtonPrimary;
-
-  /// No description provided for @updateDialogSimpleButtonSecondary.
-  ///
-  /// In ru, this message translates to:
-  /// **'Напомнить позже'**
-  String get updateDialogSimpleButtonSecondary;
 }
 
 class _AppLocalizationsDelegate

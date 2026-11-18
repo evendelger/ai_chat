@@ -4,7 +4,7 @@
 
 Клиент чата с LLM: ответы стримятся по WebSocket, чаты и история хранятся
 на Go-сервере (`../server`). Архитектура — из шаблона `flutter_starter`:
-слоистая feature-архитектура, BLoC, DI через scope, Auto Route, Drift,
+слоистая feature-архитектура, BLoC, DI через scope, Auto Route,
 Retrofit-клиент.
 
 План, протокол и шаги: [../docs/PLAN.md](../docs/PLAN.md).
@@ -63,50 +63,23 @@ make runner          # dart run build_runner build -d
 make watch-runner    # watch-режим
 ```
 
-Запускать после изменения моделей (freezed/json), роутов (`@AutoRoute`),
-схемы БД (drift) и ассетов.
+Запускать после изменения моделей (freezed/json), роутов (`@AutoRoute`)
+и ассетов.
 
 ## Что внутри
 
 ```
 lib/src/
-  core/          # api, bloc (DataBloc/PaginatedDataBloc), database, router,
+  core/          # api, bloc (DataBloc), database (SharedPreferences), router,
                  # theme, utils, widget, scope-обёртки для DI
   feature/
     app/         # bootstrap, корневые роуты, оболочка с табами
-    auth/        # авторизация — необязательна, см. ниже
     chat/        # экран диалога
-    notification/# push-уведомления — код есть, но не инициализируется
-    settings/    # тема, версия приложения, конфиг
-    user/        # текущий пользователь
+    settings/    # локальные настройки (тема)
 ```
 
-### Авторизация
-
-Не используется: приложение стартует сразу на экране чата,
-неавторизованный пользователь — штатный «гость» (`UserScope.userOf` вернёт `null`).
-
-Чтобы сделать вход обязательным:
-
-1. Повесить `AuthGuard` на нужную ветку роутов — см. закомментированный пример
-   в `AppRoutes.root` (`lib/src/feature/app/router/app_routes.dart`)
-2. Раскомментировать редирект в `AppListeners`
-   (`lib/src/feature/app/widget/app_listeners.dart`)
-3. Реализовать вход в `AuthRepository` и форму в `LoginScreen`
-
-### Push-уведомления
-
-Код (`lib/src/feature/notification/`) и зависимости
-(`firebase_core`, `firebase_messaging`, `flutter_local_notifications`)
-оставлены в проекте, но **не инициализируются**. Чтобы включить:
-
-1. `flutterfire configure` — появится `lib/firebase_options.dart`,
-   `google-services.json` и `GoogleService-Info.plist`
-2. Раскомментировать блок с `Firebase.initializeApp()` и
-   `NotificationService.setup()` в `MainRunner.run()`
-   (`lib/src/feature/app/logic/runner.dart`)
-3. Заменить `Firebase.initializeApp()` на вариант с `DefaultFirebaseOptions`
-   в `notification_service.dart` (отмечено `TODO(template)`)
+Шаблонные фичи `auth`, `user`, `notification`, Drift и пагинация удалены:
+входа нет, push не планируются, история хранится на сервере.
 
 ### Новая вкладка
 

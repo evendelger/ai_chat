@@ -1,9 +1,6 @@
 import 'package:ai_chat/src/core/api/api_client.dart';
-import 'package:ai_chat/src/core/api/auth_interceptor.dart';
 import 'package:ai_chat/src/core/constant/config.dart';
-import 'package:ai_chat/src/core/database/database.dart';
 import 'package:ai_chat/src/core/utils/logger.dart';
-import 'package:ai_chat/src/feature/auth/data/repositories/token_storage.dart';
 import 'package:client_api/client_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -11,9 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class IDependenciesStorage {
   Dio get dio;
-  AppDatabase get database;
   SharedPreferences get sharedPreferences;
-  ITokenStorage get tokenStorage;
   ClientApi get client;
   FlutterSecureStorage get secureStorage;
 
@@ -23,9 +18,7 @@ abstract class IDependenciesStorage {
 final class DependenciesStorage implements IDependenciesStorage {
   DependenciesStorage._({
     required this.dio,
-    required this.database,
     required this.sharedPreferences,
-    required this.tokenStorage,
     required this.client,
     required this.secureStorage,
   });
@@ -34,23 +27,12 @@ final class DependenciesStorage implements IDependenciesStorage {
     required SharedPreferences sharedPreferences,
   }) async {
     const secureStorage = FlutterSecureStorage();
-    final tokenStorage = TokenStorage(secureStorage: secureStorage);
-    await tokenStorage.init();
 
     final apiClient = ApiClient(
       talker: mainTalker,
       baseUrl: Config.apiBaseUrl,
     );
     final dio = apiClient.dio;
-    final database = AppDatabase(name: Config.dbName);
-
-    dio.interceptors.add(
-      AuthInterceptor(
-        dio,
-        onLogout: database.userDao.removeAll,
-        tokenStorage: tokenStorage,
-      ),
-    );
 
     final client = ClientApi(
       dio,
@@ -59,9 +41,7 @@ final class DependenciesStorage implements IDependenciesStorage {
 
     return DependenciesStorage._(
       dio: dio,
-      database: database,
       sharedPreferences: sharedPreferences,
-      tokenStorage: tokenStorage,
       client: client,
       secureStorage: secureStorage,
     );
@@ -71,13 +51,7 @@ final class DependenciesStorage implements IDependenciesStorage {
   final Dio dio;
 
   @override
-  final AppDatabase database;
-
-  @override
   final SharedPreferences sharedPreferences;
-
-  @override
-  final ITokenStorage tokenStorage;
 
   @override
   final ClientApi client;
@@ -86,8 +60,5 @@ final class DependenciesStorage implements IDependenciesStorage {
   final FlutterSecureStorage secureStorage;
 
   @override
-  Future<void> close() async {
-    dio.close();
-    await database.close();
-  }
+  void close() => dio.close();
 }

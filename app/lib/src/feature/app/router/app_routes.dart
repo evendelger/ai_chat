@@ -3,12 +3,7 @@ import 'package:ai_chat/src/feature/app/router/main_routes.dart';
 import 'package:auto_route/auto_route.dart';
 
 /// {@template app_routes}
-/// Корневой роут приложения.
-///
-/// По умолчанию авторизация необязательна — приложение стартует сразу
-/// на главном экране. Чтобы сделать вход обязательным, повесьте
-/// `AuthGuard` на нужную ветку (см. пример ниже) и передайте в него
-/// `AuthBloc` через `AuthScope.blocOf(context)`.
+/// Корневой роут приложения. Входа нет: приложение стартует сразу на чате.
 /// {@endtemplate}
 final class AppRoutes {
   /// {@macro app_routes}
@@ -18,8 +13,6 @@ final class AppRoutes {
   AutoRoute get root => AutoRoute(
     path: '/',
     page: AppWrapperRoute.page,
-    // Требовать авторизацию для всего приложения:
-    // guards: [AuthGuard(authBloc)],
     children: [
       // Вложенные ветки: Главный экран
       ...const MainRoutes().routes,

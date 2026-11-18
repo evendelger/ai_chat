@@ -42,9 +42,6 @@ abstract base class Config {
   /// Префикс ключей в SharedPreferences
   static const prefsNamespace = 'ai_chat';
 
-  /// DB file name
-  static const dbName = 'app_database.db';
-
   /// Таймаут соединения с серверером
   static const connectionTimeout = Duration(seconds: 15);
 

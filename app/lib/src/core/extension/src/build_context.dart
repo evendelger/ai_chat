@@ -1,5 +1,4 @@
 import 'package:ai_chat/src/core/constant/constant.dart';
-import 'package:ai_chat/src/core/database/database.dart';
 import 'package:ai_chat/src/core/model/model.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:dio/dio.dart';
@@ -10,8 +9,6 @@ extension BuildContextX on BuildContext {
   IDependenciesStorage get dependencies => DependenciesScope.of(this);
 
   Dio get dio => dependencies.dio;
-
-  AppDatabase get database => dependencies.database;
 
   SharedPreferences get sharedPreferences => dependencies.sharedPreferences;
 

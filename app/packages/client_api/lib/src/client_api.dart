@@ -1,11 +1,13 @@
-import 'package:client_api/client_api.dart';
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'client_api.g.dart';
 
 /// {@template client_api}
-/// Dart REST API for client
+/// REST API сервера чата.
+///
+/// Эндпоинты чатов (`chats`, `chats/{id}/messages`) добавляются на шаге 8
+/// плана.
 /// {@endtemplate}
 @RestApi()
 abstract class ClientApi {
@@ -14,30 +16,4 @@ abstract class ClientApi {
     Dio dio, {
     String? baseUrl,
   }) = _ClientApi;
-
-  /// Получить конфигурацию приложения
-  @GET('/config')
-  Future<ApiResponse<AppConfigDto>> getConfig({
-    @Query('device_id') String? deviceId,
-  });
-
-  /// Войти в аккаунт
-  @POST('/login')
-  Future<ApiResponse<LoginResponse>> login({
-    @Body() required LoginRequest request,
-  });
-
-  /// Зарегистрироваться
-  @POST('/register')
-  Future<ApiResponse<RegisterResponse>> register({
-    @Body() required RegisterRequest request,
-  });
-
-  // /// Выйти из аккаунта
-  // @POST('/auth/logout')
-  // Future<ApiResponse<void>> logout();
-
-  /// Получить данные пользователя
-  @GET('/users/current')
-  Future<ApiResponse<UserDto>> getUser();
 }

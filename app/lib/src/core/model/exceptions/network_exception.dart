@@ -5,7 +5,7 @@ final class NetworkException implements AppException {
   const NetworkException();
 }
 
-/// Ошибка авторизации — вход выполнен с другого устройства
+/// Сервер ответил 401: неверный или отсутствующий `APP_TOKEN`
 final class UnauthorizedException implements AppException {
   const UnauthorizedException();
 }

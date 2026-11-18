@@ -6,7 +6,6 @@ import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
 
 enum MessageType {
   success,
@@ -68,23 +67,6 @@ extension ContextMessengerX on BuildContext {
     );
 
     overlayState.insert(overlayEntry);
-  }
-
-  /// Поделиться
-  Future<ShareResult> share(
-    String text, {
-    String? subject,
-    String? title,
-  }) async {
-    final box = findRenderObject() as RenderBox?;
-    return SharePlus.instance.share(
-      ShareParams(
-        text: text,
-        subject: subject,
-        title: title,
-        sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
-      ),
-    );
   }
 
   /// Показать modal bottom sheet диалог

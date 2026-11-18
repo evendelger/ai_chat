@@ -37,16 +37,6 @@ mixin MainRunner {
         DeviceOrientation.portraitUp,
       ]);
 
-      // TODO(template): Push-уведомления.
-      // Раскомментировать после того, как в проект будут добавлены
-      // firebase_options.dart (flutterfire configure), google-services.json
-      // и GoogleService-Info.plist:
-      //
-      // await Firebase.initializeApp(
-      //   options: DefaultFirebaseOptions.currentPlatform,
-      // );
-      // await NotificationService.setup();
-
       _amendFlutterError();
 
       Bloc.observer = TalkerBlocObserver(
@@ -68,14 +58,8 @@ mixin MainRunner {
         );
 
         final repositories = RepositoryStorage(
-          appDatabase: dependencies.database,
           sharedPreferences: sharedPreferences,
-          client: dependencies.client,
-          tokenStorage: dependencies.tokenStorage,
-          dio: dependencies.dio,
         );
-
-        final initialUser = await dependencies.database.userDao.getUser();
 
         FlutterNativeSplash.remove();
 
@@ -83,7 +67,6 @@ mixin MainRunner {
           AppRoot(
             dependencies: dependencies,
             repositories: repositories,
-            initialUser: initialUser,
           ),
         );
       } on Object catch (error, stackTrace) {

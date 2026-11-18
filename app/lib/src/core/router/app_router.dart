@@ -1,5 +1,4 @@
 import 'package:ai_chat/src/feature/app/router/app_routes.dart';
-import 'package:ai_chat/src/feature/auth/router/auth_routes.dart';
 import 'package:auto_route/auto_route.dart';
 
 @AutoRouterConfig(
@@ -11,8 +10,6 @@ class AppRouter extends RootStackRouter {
 
   @override
   List<AutoRoute> get routes => [
-    ...AuthRoutes.routes,
-
     const AppRoutes().root,
   ];
 }

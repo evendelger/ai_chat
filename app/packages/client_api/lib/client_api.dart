@@ -1,6 +1,4 @@
-/// Support for doing something awesome.
-///
-/// More dartdocs go here.
+/// REST-клиент и DTO сервера чата.
 library;
 
 export 'src/client_api.dart';

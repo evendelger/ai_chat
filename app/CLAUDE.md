@@ -33,7 +33,7 @@ flutter run --flavor production  --dart-define-from-file=config/production.json
 # Local server for development (mock LLM, no Gemini quota spent)
 cd ../server && cp .env.example .env && make run
 
-# Codegen — after touching models, blocs, routes, drift schemas or assets
+# Codegen — after touching models, blocs, routes or assets
 make runner                    # dart run build_runner build -d
 make watch-runner
 
@@ -55,7 +55,7 @@ Verification bar for any change: `flutter analyze` clean, `flutter test` green, 
 touching platform config or assets — an actual build
 (`flutter build apk --debug --flavor development --dart-define-from-file=config/development.json`).
 
-**Known analyzer noise:** ~66 `deprecated_member_use` infos — Flutter 3.47+ deprecated
+**Known analyzer noise:** ~44 `deprecated_member_use` infos — Flutter 3.47+ deprecated
 `package:flutter/material.dart` / `cupertino.dart` in favour of the `material_ui` / `cupertino_ui`
 packages. The migration is deliberately postponed (it belongs in the template first). Don't fix these
 piecemeal; any other issue must be fixed.
@@ -84,15 +84,17 @@ Values come from `config/<flavor>.json` via `--dart-define-from-file` and are re
 
 ### Identity & authentication
 
-No sign-in. The user stays a guest: `AuthGuard` is not attached, `UserScope.userOf` is `null`.
-Every REST request and the WebSocket handshake carry `Authorization: Bearer <APP_TOKEN>` and
+No sign-in and no user model — the template's `auth` and `user` features were removed. Every REST
+request and the WebSocket handshake carry `Authorization: Bearer <APP_TOKEN>` and
 `X-Client-Id: <uuid>` (generated on first launch, stored in `FlutterSecureStorage`). The server shows
 only the chats of that `client_id`. `APP_TOKEN` is extractable from the build — it protects the LLM
-quota from random people, not from an attacker. Real auth is in the backlog.
+quota from random people, not from an attacker. A 401 from the server means a wrong `APP_TOKEN`
+(`UnauthorizedException`), not an expired session. Real auth is in the backlog; the template's
+`AuthGuard` / `TokenStorage` / `AuthInterceptor` can be brought back from `flutter_starter` then.
 
 ### Push notifications
 
-Not enabled and not planned. The `notification` feature stays dormant (see below).
+Not planned. The template's `notification` feature and the Firebase dependencies were removed.
 
 ### Domain terms
 
@@ -131,9 +133,9 @@ analytics, crash reporting, maps or payments.
 1. Flutter bindings + native splash preserved
 2. `FlutterError.onError` and `runZonedGuarded` wired to `AppLogger` (`lib/src/core/utils/logger.dart`)
 3. `Bloc.observer = TalkerBlocObserver(talker: mainTalker)`
-4. `DependenciesStorage.create()` — Dio, `AppDatabase`, `TokenStorage`, `FlutterSecureStorage`, `ClientApi`
-5. `RepositoryStorage` — auth, user, settings, notifications repositories
-6. Initial user loaded from the local DB, then `runApp(AppRoot(...))`
+4. `DependenciesStorage.create()` — Dio, `FlutterSecureStorage`, `SharedPreferences`, `ClientApi`
+5. `RepositoryStorage` — repositories (currently only settings)
+6. `runApp(AppRoot(...))`
 7. Any failure in that block → `runApp(AppError(error: error))`
 
 New global initialization goes inside this sequence — not into widget `initState`.
@@ -143,10 +145,10 @@ New global initialization goes inside this sequence — not into widget `initSta
 ```
 lib/src/
   core/          # Infrastructure shared by all features
-    api/         #   ApiClient (Dio config), AuthInterceptor
-    bloc/        #   DataBloc / PaginatedDataBloc base classes
+    api/         #   ApiClient (Dio config)
+    bloc/        #   DataBloc base class
     constant/    #   Config, UIConfig, generated assets, l10n
-    database/    #   Drift AppDatabase + typed SharedPreferences DAOs
+    database/    #   typed SharedPreferences DAOs
     extension/   #   BuildContext / Dio / String / num extensions
     model/       #   Exceptions, shared models, Dependencies & Repository storages
     router/      #   AppRouter, router builder, observer, custom pages
@@ -157,7 +159,7 @@ lib/src/
     bloc/        # BLoC + freezed event/state (part files)
     cubit/       # Cubit, when a full BLoC is overkill
     data/        #   repository/ + mappers/ (DTO ↔ domain)
-    database/    # Feature DAO / drift table
+    database/    # Feature SharedPreferences DAO
     model/       # freezed domain models, feature exceptions
     router/      # <Feature>Routes with tabRoutes / overlayRoutes
     scope/       # <Feature>Scope — DI + typed accessors
@@ -165,8 +167,8 @@ lib/src/
     widget/      # Feature-local widgets
 ```
 
-Current features: `app`, `auth`, `user`, `settings`, `notification`, `chat` (the dialog screen;
-currently a stub). Planned: `chats` (chat list in a Drawer) — see `../docs/PLAN.md`, day 2.
+Current features: `app` (bootstrap, routes, tab shell), `settings` (theme only), `chat` (the dialog
+screen; currently a stub). Planned: `chats` (chat list in a Drawer) — see `../docs/PLAN.md`, day 2.
 
 Direction of dependencies: `feature/*` may import `core/*`; `core/*` must **not** import `feature/*`.
 Cross-feature imports are allowed only for `model/`, `data/` and `scope/` — never another feature's
@@ -177,16 +179,14 @@ Cross-feature imports are allowed only for `model/`, `data/` and `scope/` — ne
 Manual `InheritedWidget` scopes, composed in `AppRoot`:
 
 ```
-DependenciesScope → RepositoryScope → AppScope( SettingsScope → AuthScope ) → AppConfiguration
-                                                                              └ UserScope (in AppWrapperPage)
+DependenciesScope → RepositoryScope → AppScope( SettingsScope ) → AppConfiguration
 ```
 
 Access through the `BuildContext` extensions in `core/extension/src/build_context.dart`:
 
 ```dart
 context.dependencies   // IDependenciesStorage
-context.repository     // IRepositoryStorage — context.repository.user, .auth, ...
-context.database       // AppDatabase
+context.repository     // IRepositoryStorage — context.repository.settings, ...
 context.l10n           // AppLocalizations
 context.theme / context.textTheme / context.colorScheme
 ```
@@ -215,9 +215,8 @@ New repositories are registered in `RepositoryStorage`; new low-level clients/st
 `replaceInRouteName: 'Screen|Page|Shell|Sheet,Route'` — so `ChatScreen` → `ChatRoute`.
 
 ```
-AuthRoutes              → /auth/login   (flat, not the start destination)
-AppRoutes (/)           → AppWrapperPage (provides UserScope)
-  └ MainRoutes          → MainWrapperPage (provides AppListeners)
+AppRoutes (/)           → AppWrapperPage (place for scopes shared by all branches)
+  └ MainRoutes          → MainWrapperPage (place for scopes/listeners shared by tabs)
       └ MainRoute       → MainShell (AutoTabsRouter, currently one Chat tab)
 ```
 
@@ -234,9 +233,9 @@ generated files are excluded from analysis, and it breaks the build instead.
 
 ### State management (BLoC)
 
-- Reusable bases in `core/bloc/`: `DataBloc<T, P>` (one resource, `DataEvent.fetch/update`,
-  `DataState.idle/processing/successful/error`) and `PaginatedDataBloc<T, P>` for paginated lists
-  (`AppPaginatedCustomScrollView` is its widget counterpart).
+- Reusable base in `core/bloc/`: `DataBloc<T, P>` (one resource, `DataEvent.fetch/update`,
+  `DataState.idle/processing/successful/error`). The API has no pagination, so the template's
+  `PaginatedDataBloc` was removed.
 - Feature blocs either extend those bases or are plain `Bloc`s with freezed event/state in
   `part 'x_event.dart'` / `part 'x_state.dart'`.
 - States are freezed sealed classes with an `idle / processing / successful / error` shape and
@@ -251,66 +250,48 @@ generated files are excluded from analysis, and it breaks the build instead.
 ### Data layer & error handling
 
 Repositories return **domain models**, never DTOs. Mapping lives in `data/mappers/`
-(`user_api_mapper.dart` — DTO → domain, `user_db_mapper.dart` — drift row ↔ domain).
+(`<entity>_api_mapper.dart` — DTO → domain, as extensions on the DTO).
 
 Errors follow one hierarchy: `AppException` (`core/model/exceptions/`) → `ApiException`,
-`NetworkException`, `UnauthorizedException`, plus feature exceptions such as `UserException`.
+`NetworkException`, `UnauthorizedException`, plus feature exceptions such as `ChatException`.
 Repositories convert Dio failures with the `DioX.throwCustom` extension:
 
 ```dart
 try {
-  final response = await _client.getUser();
+  final response = await _client.getChats();
   ...
 } on DioException catch (error) {
   error.throwCustom(
     error.stackTrace,
     unknownError: baseException,
-    errorBuilder: (message) => UserException(UserErrorType.unknown, message),
+    errorBuilder: (message) => ChatException(ChatErrorType.unknown, message),
   );
 }
 ```
 
-Blocs catch the typed exception and put it into the error state; the UI localizes it via the
-`*_exception_localize_x.dart` extensions and shows it through `context.showMessage(...)`
-(see `UserListener`). Never surface a raw `DioException` or `toString()` to the user.
+Blocs catch the typed exception and put it into the error state; the UI localizes it via
+`AppException.localized(context)` (`core/extension/src/app_exception_localized_ext.dart`, add a case
+per feature exception) and shows it through `context.showMessage(...)`. Never surface a raw
+`DioException` or `toString()` to the user.
 
 ### Database
 
-- **Drift** — `AppDatabase` in `core/database/drift/`, tables and `@DriftAccessor` DAOs under
-  `feature/<name>/database/`. Every DAO implements an `I*Dao` interface. Schema change → bump
-  `schemaVersion`, extend `MigrationStrategy.onUpgrade`, rerun `build_runner`.
 - **SharedPreferences** — typed DAOs only (`TypedPreferencesDao`, see `SettingsDao`), never raw
-  `getString`/`setInt` at call sites. Keys are namespaced with `Config.prefsNamespace`.
-
-Chats and messages are **not** cached locally — the server is the source of truth.
+  `getString`/`setInt` at call sites. Keys are namespaced with `Config.prefsNamespace`. Every DAO
+  implements an `I*Dao` interface.
+- **FlutterSecureStorage** — for `client_id` (`core/utils/client_id_storage.dart`, step 9).
+- No SQL database: the template's Drift was removed. Chats and messages are **not** cached locally —
+  the server is the source of truth.
 
 ### API client
 
 `packages/client_api` is a separate package: Retrofit `ClientApi` + freezed/json DTOs, and (from step
 8) the WebSocket protocol types. Endpoints and DTOs are added there, then `build_runner` is run
 **inside that package**. `core/api/ApiClient` only configures Dio (timeouts, headers,
-`TalkerDioLogger`); `AuthInterceptor` handles the token and logout. REST responses use the envelope
+`TalkerDioLogger`); `Authorization` / `X-Client-Id` will be added by an interceptor in
+`core/api/` (step 10). REST responses use the envelope
 `{"success": true, "data": …}` / `{"success": false, "message": "…"}`, which `ApiResponse<T>` already
 understands.
-
-### Authentication (template feature, unused)
-
-The `auth` feature and `AuthGuard` come from the template and are not wired in (see "Identity &
-authentication"). An unauthenticated user is a normal guest (`AuthScope.userOf`, `UserScope.userOf`,
-and `UserState.user` are nullable). Never reintroduce a placeholder/fake `User` to dodge a null check.
-
-To make login mandatory later: attach `AuthGuard` to a route branch (commented example in
-`AppRoutes.root`), uncomment the redirect in `AppListeners`, implement sign-in in `AuthRepository`
-(marked `TODO(template)`) and the form in `LoginScreen`.
-
-### Push notifications (dormant)
-
-`lib/src/feature/notification/` and the Firebase dependencies stay in the project, but **nothing is
-initialized** and there are no `firebase_options.dart` / `google-services.json` /
-`GoogleService-Info.plist`. Don't wire it into bootstrap. To enable: run `flutterfire configure`,
-uncomment the `Firebase.initializeApp()` + `NotificationService.setup()` block in `MainRunner.run()`,
-and switch to the `DefaultFirebaseOptions` variant in `notification_service.dart` (both
-`TODO(template)`).
 
 ### Theme & assets
 
@@ -337,7 +318,6 @@ which is the most common "why isn't my `.freezed.dart` generated" trap:
 
 - `freezed` → `feature/**/model/**`, `core/model/models/**`, `feature/**/bloc/**`, `feature/**/cubit/**`
 - `json_serializable` → `feature/**/model/**`, `core/model/models/**`
-- `drift_dev` → `feature/**/database/**`, `core/database/drift/**`
 
 Generated, never hand-edited: `*.g.dart`, `*.freezed.dart`, `*.gr.dart`,
 `lib/src/core/constant/gen/`, `lib/src/core/constant/l10n/arb/app_localizations*.dart`.
@@ -346,7 +326,7 @@ Generated, never hand-edited: `*.g.dart`, `*.freezed.dart`, `*.gr.dart`,
 
 - **Comments and doc comments are in Russian**, matching the codebase. Public APIs get
   `/// {@template name}` … `/// {@macro name}` blocks, as in the existing widgets and scopes.
-- Interfaces are prefixed `I` (`IAuthRepository`, `IUserDao`); implementations are `final class`.
+- Interfaces are prefixed `I` (`ISettingsRepository`, `ISettingsDao`); implementations are `final class`.
 - Widgets are `App*` in `core/widget/`; screens are `*Screen`, tab shells `*Shell`,
   bottom sheets `*Sheet`, route wrappers `*Page` (matters — `replaceInRouteName` derives route names
   from these suffixes).
@@ -357,8 +337,7 @@ Generated, never hand-edited: `*.g.dart`, `*.freezed.dart`, `*.gr.dart`,
   `debugPrint`, no second logger package.
 - Async: `unawaited(...)` for deliberately un-awaited futures; never swallow an error silently —
   either handle it or pass it to `mainTalker`.
-- The remaining `TODO(template):` markers point at opt-in activation spots (auth, push). Don't add
-  new ones; unfinished work is tracked in `../docs/PLAN.md`.
+- No `TODO(template):` markers; unfinished work is tracked in `../docs/PLAN.md`.
 
 ### Linting
 

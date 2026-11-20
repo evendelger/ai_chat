@@ -59,6 +59,8 @@ mixin MainRunner {
 
         final repositories = RepositoryStorage(
           sharedPreferences: sharedPreferences,
+          clientApi: dependencies.client,
+          wsClient: dependencies.wsClient,
         );
 
         FlutterNativeSplash.remove();

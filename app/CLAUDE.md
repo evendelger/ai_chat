@@ -153,7 +153,7 @@ lib/src/
     model/       #   Exceptions, shared models, Dependencies & Repository storages
     router/      #   AppRouter, router builder, observer, custom pages
     theme/       #   AppTheme, AppPalette, typography, animations
-    utils/       #   logger (mainTalker), converters, modal helpers
+    utils/       #   logger (mainTalker), apiCall, client id storage, modal helpers
     widget/      #   Reusable App* widgets + scope wrappers
   feature/<name>/
     bloc/        # BLoC + freezed event/state (part files)
@@ -167,8 +167,10 @@ lib/src/
     widget/      # Feature-local widgets
 ```
 
-Current features: `app` (bootstrap, routes, tab shell), `settings` (theme only), `chat` (the dialog
-screen; currently a stub). Planned: `chats` (chat list in a Drawer) — see `../docs/PLAN.md`, day 2.
+Current features: `app` (bootstrap, routes, tab shell), `settings` (theme only), `chat` (the dialog:
+REST history + WebSocket events; screen is still a stub) and `chats` (chat list for the Drawer;
+repository only so far) — see `../docs/PLAN.md`, day 2. `chats` may depend on `chat` (it listens to
+`chat_created`), never the other way round.
 
 Direction of dependencies: `feature/*` may import `core/*`; `core/*` must **not** import `feature/*`.
 Cross-feature imports are allowed only for `model/`, `data/` and `scope/` — never another feature's
@@ -254,20 +256,38 @@ Repositories return **domain models**, never DTOs. Mapping lives in `data/mapper
 
 Errors follow one hierarchy: `AppException` (`core/model/exceptions/`) → `ApiException`,
 `NetworkException`, `UnauthorizedException`, plus feature exceptions such as `ChatException`.
-Repositories convert Dio failures with the `DioX.throwCustom` extension:
+Every REST call in a repository goes through `apiCall` (`core/utils/api_call.dart`) — no hand-written
+`try`/`catch` per method. It:
+
+- rethrows any `AppException` as is (including `NetworkException` / `UnauthorizedException`);
+- converts `DioException` via `DioX.throwCustom`: network errors → `NetworkException`, 401 →
+  `UnauthorizedException`, server `message` → `fromMessage(message)`, otherwise → `fallback`;
+- logs anything else through `mainTalker.handle` (a mapper bug must not vanish silently) and rethrows
+  it as `fallback`.
+
+`ApiResponse.requireData()` (same file) unwraps the envelope; an empty `data` ends up as `fallback`.
+
+Each repository has a private `_call` that binds the feature exception, so a method is just the call
+and the mapping. The error type identifies the operation and is kept for server messages too:
 
 ```dart
-try {
-  final response = await _client.getChats();
-  ...
-} on DioException catch (error) {
-  error.throwCustom(
-    error.stackTrace,
-    unknownError: baseException,
-    errorBuilder: (message) => ChatException(ChatErrorType.unknown, message),
-  );
-}
+@override
+Future<List<ChatSummary>> getChats() => _call(ChatsErrorType.getChats, () async {
+  final response = await _api.getChats();
+  return response.requireData().map((c) => c.toDomain()).toList();
+});
+
+Future<T> _call<T>(ChatsErrorType type, Future<T> Function() body) => apiCall(
+  body,
+  fallback: ChatsException(type),
+  fromMessage: (m) => ChatsException(type, m),
+);
 ```
+
+WebSocket errors do not throw: the server's `error` event is mapped to `ChatServerEvent.failed` carrying
+a `ChatException` (`busy`, `rateLimited`, `provider`, otherwise `unknown`; see
+`ws_error_code_api_mapper.dart`). `IChatRepository.send`/`cancel` throw `NetworkException` when the
+socket is not connected.
 
 Blocs catch the typed exception and put it into the error state; the UI localizes it via
 `AppException.localized(context)` (`core/extension/src/app_exception_localized_ext.dart`, add a case

@@ -7,6 +7,6 @@ extension MessageStatusApiMapper on MessageStatusDto {
     MessageStatusDto.streaming => MessageStatus.streaming,
     MessageStatusDto.cancelled => MessageStatus.cancelled,
     MessageStatusDto.interrupted => MessageStatus.interrupted,
-    MessageStatusDto.error || MessageStatusDto.unknown => MessageStatus.error,
+    MessageStatusDto.error || MessageStatusDto.unknown => MessageStatus.failed,
   };
 }

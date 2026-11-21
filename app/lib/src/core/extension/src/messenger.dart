@@ -23,7 +23,7 @@ extension ContextMessengerX on BuildContext {
   /// Копировать в буфер обмена
   Future<void> copyToClipboard(String text) async {
     await Clipboard.setData(ClipboardData(text: text));
-    return showMessage('Скопировано', dialogType: MessageType.success);
+    return showMessage(l10n.copiedLabel, dialogType: MessageType.success);
   }
 
   /// Показать toast-сообщение поверх UI

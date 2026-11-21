@@ -6,8 +6,10 @@ part of 'chat_bloc.dart';
 /// внутренние события: их добавляет сам [ChatBloc].
 @freezed
 sealed class ChatEvent with _$ChatEvent {
-  /// Открыть чат [chatId] или новый чат, если `null`
-  const factory ChatEvent.opened({String? chatId}) = _ChatEventOpened;
+  /// Открыть чат [chatId] с заголовком [title] или новый чат, если
+  /// [chatId] — `null`
+  const factory ChatEvent.opened({String? chatId, String? title}) =
+      _ChatEventOpened;
 
   /// Отправить вопрос [text]
   const factory ChatEvent.sendPressed({required String text}) =

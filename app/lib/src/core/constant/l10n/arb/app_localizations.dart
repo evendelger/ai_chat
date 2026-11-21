@@ -106,6 +106,156 @@ abstract class AppLocalizations {
   /// **'Чат'**
   String get chatLabel;
 
+  /// No description provided for @chatNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый чат'**
+  String get chatNew;
+
+  /// No description provided for @chatOpenMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть меню'**
+  String get chatOpenMenu;
+
+  /// No description provided for @chatWelcomeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чем могу помочь?'**
+  String get chatWelcomeTitle;
+
+  /// No description provided for @chatSuggestionExplain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объясни квантовую запутанность простыми словами'**
+  String get chatSuggestionExplain;
+
+  /// No description provided for @chatSuggestionCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напиши на Dart функцию быстрой сортировки'**
+  String get chatSuggestionCode;
+
+  /// No description provided for @chatSuggestionPlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Составь план тренировок на неделю'**
+  String get chatSuggestionPlan;
+
+  /// No description provided for @chatSuggestionIdeas.
+  ///
+  /// In ru, this message translates to:
+  /// **'Придумай идеи для пет-проекта на Flutter'**
+  String get chatSuggestionIdeas;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спросите что-нибудь'**
+  String get chatInputHint;
+
+  /// No description provided for @chatStop.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остановить'**
+  String get chatStop;
+
+  /// No description provided for @chatScrollToBottom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вниз'**
+  String get chatScrollToBottom;
+
+  /// No description provided for @chatConnecting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключение…'**
+  String get chatConnecting;
+
+  /// No description provided for @chatOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет соединения'**
+  String get chatOffline;
+
+  /// No description provided for @chatAnswerCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остановлено'**
+  String get chatAnswerCancelled;
+
+  /// No description provided for @chatAnswerInterrupted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ прерван'**
+  String get chatAnswerInterrupted;
+
+  /// No description provided for @chatCopy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать'**
+  String get chatCopy;
+
+  /// No description provided for @chatDeleteTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить чат?'**
+  String get chatDeleteTitle;
+
+  /// No description provided for @chatDeleteText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чат «{title}» будет удалён без возможности восстановления.'**
+  String chatDeleteText(String title);
+
+  /// No description provided for @chatsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чатов пока нет'**
+  String get chatsEmpty;
+
+  /// No description provided for @chatErrorGetMessages.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить сообщения'**
+  String get chatErrorGetMessages;
+
+  /// No description provided for @chatErrorBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дождитесь окончания ответа'**
+  String get chatErrorBusy;
+
+  /// No description provided for @chatErrorRateLimited.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит запросов исчерпан, попробуйте позже'**
+  String get chatErrorRateLimited;
+
+  /// No description provided for @chatErrorProvider.
+  ///
+  /// In ru, this message translates to:
+  /// **'Модель не ответила, попробуйте ещё раз'**
+  String get chatErrorProvider;
+
+  /// No description provided for @chatErrorUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось получить ответ'**
+  String get chatErrorUnknown;
+
+  /// No description provided for @chatsErrorGetChats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить чаты'**
+  String get chatsErrorGetChats;
+
+  /// No description provided for @chatsErrorDeleteChat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось удалить чат'**
+  String get chatsErrorDeleteChat;
+
   /// No description provided for @emptyText.
   ///
   /// In ru, this message translates to:
@@ -172,6 +322,12 @@ abstract class AppLocalizations {
   /// **'Повторить'**
   String get actionRetry;
 
+  /// No description provided for @copiedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировано'**
+  String get copiedLabel;
+
   /// No description provided for @error.
   ///
   /// In ru, this message translates to:
@@ -183,6 +339,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Неизвестная ошибка, попробуйте позже'**
   String get errorUnknown;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет соединения с сервером'**
+  String get errorNetwork;
+
+  /// No description provided for @errorUnauthorized.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный токен приложения'**
+  String get errorUnauthorized;
 
   /// No description provided for @errorSomethingWrong.
   ///

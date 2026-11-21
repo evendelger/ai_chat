@@ -7,6 +7,9 @@ abstract class ChatState with _$ChatState {
     /// Id открытого чата. `null` — новый чат, которого ещё нет на сервере
     String? chatId,
 
+    /// Заголовок открытого чата. `null`, пока сервер не создал чат
+    String? title,
+
     /// Сообщения чата в хронологическом порядке
     @Default(<ChatMessage>[]) List<ChatMessage> messages,
 

@@ -87,7 +87,13 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     }
 
     // Сохраняется только статус соединения: он не зависит от чата
-    emit(ChatState(chatId: event.chatId, connection: state.connection));
+    emit(
+      ChatState(
+        chatId: event.chatId,
+        title: event.title,
+        connection: state.connection,
+      ),
+    );
 
     if (event.chatId case final chatId?) await _loadHistory(chatId, emit);
   }
@@ -140,9 +146,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   ) {
     switch (event.event) {
       // Следующие вопросы уходят в созданный чат
-      case ChatCreated(:final requestId, :final chatId)
+      case ChatCreated(:final requestId, :final chatId, :final title)
           when requestId == state.activeRequestId:
-        emit(state.copyWith(chatId: chatId));
+        emit(state.copyWith(chatId: chatId, title: title));
 
       case ChatCreated():
         break;

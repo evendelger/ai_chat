@@ -3,6 +3,38 @@
   "appName": "AI Chat",
 
   "chatLabel": "Чат",
+  "chatNew": "Новый чат",
+  "chatOpenMenu": "Открыть меню",
+  "chatWelcomeTitle": "Чем могу помочь?",
+  "chatSuggestionExplain": "Объясни квантовую запутанность простыми словами",
+  "chatSuggestionCode": "Напиши на Dart функцию быстрой сортировки",
+  "chatSuggestionPlan": "Составь план тренировок на неделю",
+  "chatSuggestionIdeas": "Придумай идеи для пет-проекта на Flutter",
+  "chatInputHint": "Спросите что-нибудь",
+  "chatStop": "Остановить",
+  "chatScrollToBottom": "Вниз",
+  "chatConnecting": "Подключение…",
+  "chatOffline": "Нет соединения",
+  "chatAnswerCancelled": "Остановлено",
+  "chatAnswerInterrupted": "Ответ прерван",
+  "chatCopy": "Скопировать",
+  "chatDeleteTitle": "Удалить чат?",
+  "chatDeleteText": "Чат «{title}» будет удалён без возможности восстановления.",
+  "@chatDeleteText": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "chatsEmpty": "Чатов пока нет",
+
+  "chatErrorGetMessages": "Не удалось загрузить сообщения",
+  "chatErrorBusy": "Дождитесь окончания ответа",
+  "chatErrorRateLimited": "Лимит запросов исчерпан, попробуйте позже",
+  "chatErrorProvider": "Модель не ответила, попробуйте ещё раз",
+  "chatErrorUnknown": "Не удалось получить ответ",
+  "chatsErrorGetChats": "Не удалось загрузить чаты",
+  "chatsErrorDeleteChat": "Не удалось удалить чат",
+
   "emptyText": "Здесь пока пусто",
 
   "darkThemeLabel": "Темная тема",
@@ -16,9 +48,12 @@
   "actionCancel": "Отмена",
   "actionConfirm": "Подтвердить",
   "actionRetry": "Повторить",
+  "copiedLabel": "Скопировано",
 
   "error": "Ошибка",
   "errorUnknown": "Неизвестная ошибка, попробуйте позже",
+  "errorNetwork": "Нет соединения с сервером",
+  "errorUnauthorized": "Неверный токен приложения",
   "errorSomethingWrong": "Что-то пошло не так.\nПопробуйте позже.",
   "errorGetData": "Произошла ошибка при получении данных",
   "errorEmptyHeader": "Пусто",

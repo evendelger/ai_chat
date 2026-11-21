@@ -36,6 +36,11 @@ class ChatScope extends StatelessWidget {
   static ScopeData<WsStatus> get connectionOf =>
       _scope.select((state) => state.connection);
 
+  /// Соединение потеряно и ещё не восстановлено. Не моргает на попытках
+  /// переподключения, в отличие от [connectionOf]
+  static ScopeData<bool> get isOfflineOf =>
+      _scope.select((state) => state.isOffline);
+
   static ScopeData<bool> get isGeneratingOf =>
       _scope.select((state) => state.isGenerating);
 

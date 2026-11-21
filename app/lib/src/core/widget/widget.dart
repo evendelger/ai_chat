@@ -6,6 +6,7 @@ export 'app_loader.dart';
 export 'app_logo.dart';
 export 'app_rounded_icon_button.dart';
 export 'app_sheet_body.dart';
+export 'app_size_reporter.dart';
 export 'app_skeleton.dart';
 export 'app_text_field.dart';
 export 'app_toast_message.dart';

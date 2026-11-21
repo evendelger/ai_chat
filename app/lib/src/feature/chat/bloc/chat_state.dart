@@ -19,6 +19,12 @@ abstract class ChatState with _$ChatState {
     /// Статус соединения с сервером
     @Default(WsStatus.connecting) WsStatus connection,
 
+    /// Соединение потеряно и ещё не восстановлено. В отличие от
+    /// [connection] не сбрасывается попытками переподключения
+    /// (`connecting`), поэтому UI не моргает «Подключение…» ↔
+    /// «Нет соединения», пока сервер недоступен
+    @Default(false) bool isOffline,
+
     /// Id запроса, ответ на который сейчас генерируется
     String? activeRequestId,
 

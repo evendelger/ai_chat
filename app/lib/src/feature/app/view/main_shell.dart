@@ -29,6 +29,9 @@ class MainShell extends StatelessWidget {
 
         return Scaffold(
           extendBody: true,
+          // Под клавиатуру подстраивается каждая вкладка сама. Чат не
+          // ужимается, а двигает Composer за клавиатурой (`KeyboardScope`)
+          resizeToAvoidBottomInset: false,
           // Панель навигации не нужна, пока вкладка одна
           bottomNavigationBar: _tabs.length > 1
               ? AppBottomNavBar(tabsRouter: tabsRouter)

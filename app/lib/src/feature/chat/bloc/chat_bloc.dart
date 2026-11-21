@@ -222,6 +222,11 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     emit(
       state.copyWith(
         connection: status,
+        isOffline: switch (status) {
+          WsStatus.connected => false,
+          WsStatus.reconnecting || WsStatus.offline => true,
+          WsStatus.connecting => state.isOffline,
+        },
         activeRequestId: isDown ? null : requestId,
         messages: isDown && requestId != null
             ? _updateAnswer(

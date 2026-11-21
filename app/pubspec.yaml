@@ -35,6 +35,9 @@ dependencies:
   smooth_sheets: ^1.0.2
   web_socket_channel: ^3.0.3
   uuid: ^4.6.0
+  keyboard_controller: ^0.1.1
+  super_sliver_list: ^0.4.1
+  gpt_markdown: ^1.4.1
 
 dev_dependencies:
   flutter_test:

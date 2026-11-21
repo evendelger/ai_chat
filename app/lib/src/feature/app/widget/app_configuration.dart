@@ -5,6 +5,7 @@ import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/core/router/router.dart';
 import 'package:ai_chat/src/core/theme/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:keyboard_controller/keyboard_controller.dart';
 
 class AppConfiguration extends StatelessWidget {
   const AppConfiguration({super.key});
@@ -40,7 +41,7 @@ class AppConfiguration extends StatelessWidget {
             child: child ?? const SizedBox.shrink(),
           );
 
-          return mediaQuery;
+          return KeyboardScope(child: mediaQuery);
         },
       ),
     );

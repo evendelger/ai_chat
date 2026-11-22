@@ -5,6 +5,7 @@ import 'package:ai_chat/src/core/ws/ws.dart';
 import 'package:ai_chat/src/feature/chat/bloc/chat_bloc.dart';
 import 'package:ai_chat/src/feature/chat/model/chat_message.dart';
 import 'package:ai_chat/src/feature/chat/model/message_ids.dart';
+import 'package:ai_chat/src/feature/chat/model/message_role.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -58,6 +59,17 @@ class ChatScope extends StatelessWidget {
   /// токен ответа
   static ScopeData<MessageIds> get messageIdsOf => _scope.select(
     (state) => MessageIds(ids: [for (final m in state.messages) m.id]),
+  );
+
+  /// Id последнего вопроса, отправленного в этой сессии. `null`, если
+  /// вопросов не было или история перезагружена: у сообщений из истории
+  /// нет `requestId`
+  static ScopeData<String?> get lastSentQuestionIdOf => _scope.select(
+    (state) => state.messages.reversed
+        .firstWhereOrNull(
+          (m) => m.role == MessageRole.user && m.requestId != null,
+        )
+        ?.id,
   );
 
   /// Сообщение [id]. С `listen: true` виджет перестраивается только при

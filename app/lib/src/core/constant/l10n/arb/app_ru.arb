@@ -18,6 +18,7 @@
   "chatAnswerCancelled": "Остановлено",
   "chatAnswerInterrupted": "Ответ прерван",
   "chatCopy": "Скопировать",
+  "chatCopyCode": "Скопировать код",
   "chatDeleteTitle": "Удалить чат?",
   "chatDeleteText": "Чат «{title}» будет удалён без возможности восстановления.",
   "@chatDeleteText": {

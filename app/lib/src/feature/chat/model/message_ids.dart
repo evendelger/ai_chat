@@ -18,6 +18,8 @@ abstract class MessageIds with _$MessageIds {
 
   bool get isEmpty => ids.isEmpty;
 
+  bool get isNotEmpty => ids.isNotEmpty;
+
   String operator [](int index) => ids[index];
 
   /// Индекс сообщения [id] или `-1`, если его нет

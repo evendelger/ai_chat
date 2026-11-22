@@ -1,7 +1,13 @@
 import 'package:ai_chat/src/core/constant/constant.dart';
 import 'package:ai_chat/src/core/ws/ws.dart';
+import 'package:ai_chat/src/feature/chat/model/chat_exception.dart';
+import 'package:ai_chat/src/feature/chat/model/chat_message.dart';
+import 'package:ai_chat/src/feature/chat/model/chat_server_event.dart';
+import 'package:ai_chat/src/feature/chat/model/message_role.dart';
+import 'package:ai_chat/src/feature/chat/model/message_status.dart';
 import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
 import 'package:ai_chat/src/feature/chat/view/chat_screen.dart';
+import 'package:ai_chat/src/feature/chat/widget/typing_indicator.dart';
 import 'package:ai_chat/src/feature/chat/widget/welcome_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +35,98 @@ void main() {
     repository.emitStatus(WsStatus.connected);
     await tester.pumpAndSettle();
   }
+
+  /// Кадры без `pumpAndSettle`: `TypingIndicator` анимируется бесконечно
+  /// Анимации, начатые после кадра, получают первый тик в следующем
+  Future<void> pumpFrames(WidgetTester tester) async {
+    await tester.pump();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// Отправляет [text] и возвращает id запроса
+  Future<String> send(WidgetTester tester, String text) async {
+    await tester.enterText(find.byType(TextField), text);
+    await tester.pump();
+    await tester.tap(find.byTooltip(l10n.actionSend));
+    await pumpFrames(tester);
+    return repository.sent.last.requestId;
+  }
+
+  Future<void> emit(WidgetTester tester, ChatServerEvent event) async {
+    repository.emitEvent(event);
+    await pumpFrames(tester);
+  }
+
+  /// Открывает чат из истории
+  Future<void> openChat(WidgetTester tester, List<ChatMessage> history) async {
+    repository.history = history;
+    ChatScope.open(
+      tester.element(find.byType(ChatScreen)),
+      chatId: 'chat',
+      title: 'Чат',
+    );
+    await pumpFrames(tester);
+  }
+
+  List<ChatMessage> longHistory() => [
+    for (var i = 0; i < 20; i++)
+      ChatMessage(
+        id: 'm$i',
+        role: i.isEven ? MessageRole.user : MessageRole.assistant,
+        content: 'Сообщение $i\n\n${'Длинный текст ответа. ' * 10}',
+        status: MessageStatus.complete,
+        createdAt: DateTime.utc(2026),
+      ),
+  ];
+
+  Finder richText(String text) => find.textContaining(text, findRichText: true);
+
+  ScrollPosition listPosition(WidgetTester tester) => tester
+      .state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      )
+      .position;
+
+  /// Абзацы ответа, вместе выше экрана
+  Future<void> streamParagraphs(
+    WidgetTester tester,
+    String requestId, {
+    int count = 6,
+  }) async {
+    for (var i = 0; i < count; i++) {
+      await emit(
+        tester,
+        ChatServerEvent.delta(
+          requestId: requestId,
+          delta: 'Абзац $i. ${'Текст ответа модели. ' * 12}\n\n',
+        ),
+      );
+    }
+  }
+
+  /// Даёт допечатать ответ: печать идёт с ровной скоростью и отстаёт
+  /// от быстрого стрима
+  Future<void> typeOut(WidgetTester tester) async {
+    for (var i = 0; i < 100; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  double scrollToBottomOpacity(WidgetTester tester) => tester
+      .widget<AnimatedOpacity>(
+        find.ancestor(
+          of: find.byTooltip(l10n.chatScrollToBottom),
+          matching: find.byType(AnimatedOpacity),
+        ),
+      )
+      .opacity;
 
   IconButton sendButton(WidgetTester tester) => tester.widget<IconButton>(
     find.widgetWithIcon(IconButton, Icons.arrow_upward_rounded),
@@ -103,7 +201,7 @@ void main() {
       await tester.enterText(find.byType(TextField), '  Привет  ');
       await tester.pump();
       await tester.tap(find.byTooltip(l10n.actionSend));
-      await tester.pumpAndSettle();
+      await pumpFrames(tester);
 
       expect(repository.sent.single.text, 'Привет');
       expect(find.byType(WelcomeView), findsNothing);
@@ -114,7 +212,7 @@ void main() {
       );
 
       await tester.tap(find.byTooltip(l10n.chatStop));
-      await tester.pumpAndSettle();
+      await pumpFrames(tester);
       expect(repository.cancelled.single, repository.sent.single.requestId);
     });
 
@@ -123,10 +221,12 @@ void main() {
       await connect(tester);
 
       await tester.tap(find.text(l10n.chatSuggestionExplain));
-      await tester.pumpAndSettle();
+      await pumpFrames(tester);
 
       expect(repository.sent.single.text, l10n.chatSuggestionExplain);
       expect(find.byType(WelcomeView), findsNothing);
+      expect(find.text(l10n.chatSuggestionExplain), findsOneWidget);
+      expect(find.byType(TypingIndicator), findsOneWidget);
       expect(find.byTooltip(l10n.chatStop), findsOneWidget);
     });
 
@@ -138,6 +238,244 @@ void main() {
 
       expect(repository.sent, isEmpty);
       expect(find.byType(WelcomeView), findsOneWidget);
+    });
+    group('AssistantMessage', () {
+      testWidgets('индикатор набора → текст → действия', (tester) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Привет');
+        expect(find.byType(TypingIndicator), findsOneWidget);
+
+        await emit(
+          tester,
+          ChatServerEvent.started(
+            requestId: requestId,
+            chatId: 'chat',
+            messageId: 'answer',
+          ),
+        );
+        // Ответ начался, но текста ещё нет
+        expect(find.byType(TypingIndicator), findsOneWidget);
+
+        await emit(
+          tester,
+          ChatServerEvent.delta(requestId: requestId, delta: 'Здравствуйте!'),
+        );
+        expect(find.byType(TypingIndicator), findsNothing);
+        expect(richText('Здравствуйте!'), findsOneWidget);
+        expect(find.byTooltip(l10n.chatCopy), findsNothing);
+
+        await emit(
+          tester,
+          ChatServerEvent.finished(
+            requestId: requestId,
+            status: MessageStatus.complete,
+          ),
+        );
+        expect(richText('Здравствуйте!'), findsOneWidget);
+        expect(find.byTooltip(l10n.chatCopy), findsOneWidget);
+        expect(find.byTooltip(l10n.actionSend), findsOneWidget);
+      });
+
+      testWidgets('остановленный ответ подписан «Остановлено»', (tester) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Привет');
+        await emit(
+          tester,
+          ChatServerEvent.delta(requestId: requestId, delta: 'Частичный'),
+        );
+        await emit(
+          tester,
+          ChatServerEvent.finished(
+            requestId: requestId,
+            status: MessageStatus.cancelled,
+          ),
+        );
+
+        expect(find.text(l10n.chatAnswerCancelled), findsOneWidget);
+        expect(richText('Частичный'), findsOneWidget);
+      });
+
+      testWidgets('обрыв соединения → «Ответ прерван»', (tester) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Привет');
+        await emit(
+          tester,
+          ChatServerEvent.delta(requestId: requestId, delta: 'Частичный'),
+        );
+
+        repository.emitStatus(WsStatus.reconnecting);
+        await pumpFrames(tester);
+
+        expect(find.text(l10n.chatAnswerInterrupted), findsOneWidget);
+        expect(find.byType(TypingIndicator), findsNothing);
+      });
+
+      testWidgets('ошибка до первого токена → «Повторить» отправляет снова', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Привет');
+        await emit(
+          tester,
+          ChatServerEvent.failed(
+            requestId: requestId,
+            error: const ChatException(ChatErrorType.rateLimited),
+          ),
+        );
+
+        // В ответе и в toast
+        expect(find.text(l10n.chatErrorRateLimited), findsWidgets);
+        await tester.tap(find.text(l10n.actionRetry));
+        await pumpFrames(tester);
+
+        expect(repository.sent, hasLength(2));
+        expect(repository.sent.last.text, 'Привет');
+        expect(find.text('Привет'), findsOneWidget);
+        expect(find.byType(TypingIndicator), findsOneWidget);
+        // Дать toast исчезнуть
+        await tester.pump(const Duration(seconds: 5));
+      });
+
+      testWidgets('ошибка после токенов — без «Повторить»', (tester) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Привет');
+        await emit(
+          tester,
+          ChatServerEvent.delta(requestId: requestId, delta: 'Частичный'),
+        );
+        await emit(
+          tester,
+          ChatServerEvent.failed(
+            requestId: requestId,
+            error: const ChatException(ChatErrorType.provider),
+          ),
+        );
+
+        expect(find.text(l10n.chatErrorProvider), findsWidgets);
+        expect(find.text(l10n.actionRetry), findsNothing);
+        await tester.pump(const Duration(seconds: 5));
+      });
+    });
+
+    group('MessageList', () {
+      testWidgets('чат из истории открывается с конца', (tester) async {
+        await pumpScreen(tester);
+        await openChat(tester, longHistory());
+
+        expect(find.text('Чат'), findsOneWidget);
+        expect(richText('Сообщение 19'), findsOneWidget);
+        expect(find.text('Сообщение 0', findRichText: true), findsNothing);
+        expect(scrollToBottomOpacity(tester), 0);
+      });
+
+      testWidgets('«↓» появляется вдали от конца и возвращает к нему', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+        await openChat(tester, longHistory());
+
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 600));
+        await pumpFrames(tester);
+        expect(scrollToBottomOpacity(tester), 1);
+
+        await tester.tap(find.byTooltip(l10n.chatScrollToBottom));
+        await pumpFrames(tester);
+        expect(scrollToBottomOpacity(tester), 0);
+        expect(richText('Сообщение 19'), findsOneWidget);
+      });
+
+      testWidgets('длинный ответ: список идёт за новым текстом', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Вопрос');
+        await streamParagraphs(tester, requestId);
+        await typeOut(tester);
+
+        final position = listPosition(tester);
+        expect(position.maxScrollExtent, greaterThan(0));
+        expect(position.pixels, position.maxScrollExtent);
+        expect(richText('Абзац 5.'), findsOneWidget);
+        expect(scrollToBottomOpacity(tester), 0);
+      });
+
+      testWidgets('пролистали вверх — список не идёт за текстом', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Вопрос');
+        await streamParagraphs(tester, requestId, count: 4);
+
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 200));
+        await pumpFrames(tester);
+        final pixels = listPosition(tester).pixels;
+
+        await emit(
+          tester,
+          ChatServerEvent.delta(
+            requestId: requestId,
+            delta: 'Хвост. ${'Текст ответа модели. ' * 12}',
+          ),
+        );
+        final position = listPosition(tester);
+        expect(position.pixels, pixels);
+        expect(position.maxScrollExtent, greaterThan(pixels));
+        expect(scrollToBottomOpacity(tester), 1);
+      });
+
+      testWidgets(
+        'на iOS у конца список оттягивается и возвращается',
+        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+        (tester) async {
+          await pumpScreen(tester);
+          await openChat(tester, longHistory());
+
+          final gesture = await tester.startGesture(
+            tester.getCenter(find.byType(CustomScrollView)),
+          );
+          for (var i = 0; i < 5; i++) {
+            await gesture.moveBy(const Offset(0, -20));
+            await tester.pump();
+          }
+          final position = listPosition(tester);
+          expect(position.pixels, greaterThan(position.maxScrollExtent));
+
+          await gesture.up();
+          await pumpFrames(tester);
+          expect(position.pixels, position.maxScrollExtent);
+        },
+      );
+
+      testWidgets('отправленный вопрос уезжает к верху экрана', (tester) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        await openChat(tester, longHistory());
+
+        await send(tester, 'Новый вопрос');
+
+        final listTop = tester.getTopLeft(find.byType(CustomScrollView)).dy;
+        final bubbleTop = tester
+            .getTopLeft(
+              find
+                  .ancestor(
+                    of: find.text('Новый вопрос'),
+                    matching: find.byType(DecoratedBox),
+                  )
+                  .first,
+            )
+            .dy;
+        expect(bubbleTop - listTop, moreOrLessEquals(24, epsilon: 1));
+        expect(find.byType(TypingIndicator), findsOneWidget);
+        // Экран занят новой парой, «↓» не нужна
+        expect(scrollToBottomOpacity(tester), 0);
+      });
     });
   });
 }

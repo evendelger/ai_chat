@@ -61,6 +61,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chatCopy => 'Скопировать';
 
   @override
+  String get chatCopyCode => 'Скопировать код';
+
+  @override
   String get chatDeleteTitle => 'Удалить чат?';
 
   @override

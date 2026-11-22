@@ -196,6 +196,12 @@ abstract class AppLocalizations {
   /// **'Скопировать'**
   String get chatCopy;
 
+  /// No description provided for @chatCopyCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать код'**
+  String get chatCopyCode;
+
   /// No description provided for @chatDeleteTitle.
   ///
   /// In ru, this message translates to:

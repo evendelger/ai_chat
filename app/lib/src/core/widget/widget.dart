@@ -1,6 +1,7 @@
 export 'app_blur_loader.dart';
 export 'app_button.dart';
 export 'app_empty_placeholder.dart';
+export 'app_error_placeholder.dart';
 export 'app_fading_edge.dart';
 export 'app_loader.dart';
 export 'app_logo.dart';

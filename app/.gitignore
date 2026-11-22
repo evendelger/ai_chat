@@ -65,3 +65,5 @@ ios/Podfile.lock
 # Environment config files: в них APP_TOKEN, в git — *.example.json
 /config/development.json
 /config/production.json
+# Widget Preview related
+.widget_preview/

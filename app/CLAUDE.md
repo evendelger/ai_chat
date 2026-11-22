@@ -167,10 +167,11 @@ lib/src/
     widget/      # Feature-local widgets
 ```
 
-Current features: `app` (bootstrap, routes, tab shell), `settings` (theme only), `chat` (the dialog:
-REST history + WebSocket events; screen is still a stub) and `chats` (chat list for the Drawer;
-repository only so far) — see `../docs/PLAN.md`, day 2. `chats` may depend on `chat` (it listens to
-`chat_created`), never the other way round.
+Current features: `app` (bootstrap, routes, tab shell, side menu), `settings` (theme only), `chat`
+(the dialog: REST history + WebSocket events, `ChatScreen`) and `chats` (chat list in the side menu,
+deletion) — see `../docs/PLAN.md`, day 2, and `../docs/STEP_12_UI.md` for the UI decisions. `chats`
+may depend on `chat` (it listens to `chat_created`, opens chats through `ChatScope`), never the
+other way round.
 
 Direction of dependencies: `feature/*` may import `core/*`; `core/*` must **not** import `feature/*`.
 Cross-feature imports are allowed only for `model/`, `data/` and `scope/` — never another feature's
@@ -186,6 +187,21 @@ Manual `InheritedWidget` scopes, composed in `AppRoot`:
 ```
 DependenciesScope → RepositoryScope → AppScope( SettingsScope ) → AppConfiguration
 ```
+
+Below them, the chat UI is assembled by `app`:
+
+```
+AppConfiguration  → MaterialApp.router(builder: KeyboardScope(child))   // one per app
+MainWrapperPage   → ChatsScope( ChatScope( AutoRouter ) )               // shared by tabs
+MainShell         → AppSideMenu(menu: ChatsDrawer(), child: AutoTabsRouter)
+```
+
+- `ChatScope` / `ChatsScope` sit above the tabs: the side menu opens a chat in the same `ChatScope`.
+- `KeyboardScope` (`keyboard_controller`) must stay single and above the navigator: `ChatScreen`
+  reads keyboard height from it, and the interactive dismiss only works with
+  `Scaffold(resizeToAvoidBottomInset: false)` on every Scaffold up the tree (`MainShell` included).
+- Widget tests get `KeyboardScope` from `pumpApp` (`test/helpers/pump_app.dart`); fakes of the chat
+  and chats repositories are in `test/helpers/`.
 
 Access through the `BuildContext` extensions in `core/extension/src/build_context.dart`:
 

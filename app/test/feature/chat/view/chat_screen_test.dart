@@ -10,6 +10,7 @@ import 'package:ai_chat/src/feature/chat/view/chat_screen.dart';
 import 'package:ai_chat/src/feature/chat/widget/typing_indicator.dart';
 import 'package:ai_chat/src/feature/chat/widget/welcome_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/helpers.dart';
@@ -131,6 +132,29 @@ void main() {
   IconButton sendButton(WidgetTester tester) => tester.widget<IconButton>(
     find.widgetWithIcon(IconButton, Icons.arrow_upward_rounded),
   );
+
+  /// Перехватывает буфер обмена и вибро: возвращает, что в них попало
+  ({List<String> clipboard, List<String> haptics}) mockPlatform(
+    WidgetTester tester,
+  ) {
+    final clipboard = <String>[];
+    final haptics = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        final arguments = call.arguments;
+        switch (call.method) {
+          case 'Clipboard.setData' when arguments is Map<Object?, Object?>:
+            clipboard.add(arguments['text']! as String);
+          case 'HapticFeedback.vibrate' when arguments is String:
+            haptics.add(arguments);
+        }
+        return null;
+      });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    return (clipboard: clipboard, haptics: haptics);
+  }
 
   group('ChatScreen', () {
     testWidgets('новый чат показывает приветствие и подсказки', (
@@ -277,6 +301,35 @@ void main() {
         expect(find.byTooltip(l10n.actionSend), findsOneWidget);
       });
 
+      testWidgets('по done ответ допечатывается, а не появляется целиком', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Привет');
+        // Быстрее, чем печатается: хвост остаётся на после done
+        await emit(
+          tester,
+          ChatServerEvent.delta(
+            requestId: requestId,
+            delta: '${'Текст ответа модели. ' * 60}Последнее слово',
+          ),
+        );
+        await emit(
+          tester,
+          ChatServerEvent.finished(
+            requestId: requestId,
+            status: MessageStatus.complete,
+          ),
+        );
+        expect(richText('Последнее слово'), findsNothing);
+        expect(find.byTooltip(l10n.chatCopy), findsNothing);
+
+        await typeOut(tester);
+        expect(richText('Последнее слово'), findsOneWidget);
+        expect(find.byTooltip(l10n.chatCopy), findsOneWidget);
+      });
+
       testWidgets('остановленный ответ подписан «Остановлено»', (tester) async {
         await pumpScreen(tester);
         await connect(tester);
@@ -359,6 +412,91 @@ void main() {
         expect(find.text(l10n.chatErrorProvider), findsWidgets);
         expect(find.text(l10n.actionRetry), findsNothing);
         await tester.pump(const Duration(seconds: 5));
+      });
+    });
+
+    group('Долгий тап', () {
+      final history = [
+        ChatMessage(
+          id: 'q',
+          role: MessageRole.user,
+          content: 'Вопрос',
+          status: MessageStatus.complete,
+          createdAt: DateTime.utc(2026),
+        ),
+        ChatMessage(
+          id: 'a',
+          role: MessageRole.assistant,
+          content: 'Ответ с **разметкой**',
+          status: MessageStatus.complete,
+          createdAt: DateTime.utc(2026),
+        ),
+      ];
+
+      testWidgets('по вопросу → «Скопировать» кладёт его в буфер', (
+        tester,
+      ) async {
+        final platform = mockPlatform(tester);
+        await pumpScreen(tester);
+        await openChat(tester, history);
+
+        await tester.longPress(find.text('Вопрос'));
+        await tester.pumpAndSettle();
+        expect(platform.haptics, contains('HapticFeedbackType.mediumImpact'));
+
+        await tester.tap(find.text(l10n.chatCopy));
+        await tester.pumpAndSettle();
+
+        expect(platform.clipboard, ['Вопрос']);
+        expect(find.text(l10n.chatCopy), findsNothing);
+        expect(find.text(l10n.copiedLabel), findsOneWidget);
+        // Дать toast исчезнуть
+        await tester.pump(const Duration(seconds: 5));
+      });
+
+      testWidgets('по ответу копируется markdown целиком', (tester) async {
+        final platform = mockPlatform(tester);
+        await pumpScreen(tester);
+        await openChat(tester, history);
+
+        await tester.longPress(richText('Ответ с'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.chatCopy));
+        await tester.pumpAndSettle();
+
+        expect(platform.clipboard, ['Ответ с **разметкой**']);
+        await tester.pump(const Duration(seconds: 5));
+      });
+
+      testWidgets('меню закрывается без копирования', (tester) async {
+        final platform = mockPlatform(tester);
+        await pumpScreen(tester);
+        await openChat(tester, history);
+
+        await tester.longPress(find.text('Вопрос'));
+        await tester.pumpAndSettle();
+        await tester.tapAt(const Offset(10, 100));
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.chatCopy), findsNothing);
+        expect(platform.clipboard, isEmpty);
+      });
+
+      testWidgets('ответ, который ещё приходит, меню не открывает', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Привет');
+        await emit(
+          tester,
+          ChatServerEvent.delta(requestId: requestId, delta: 'Частичный'),
+        );
+
+        await tester.longPress(richText('Частичный'));
+        await pumpFrames(tester);
+
+        expect(find.text(l10n.chatCopy), findsNothing);
       });
     });
 

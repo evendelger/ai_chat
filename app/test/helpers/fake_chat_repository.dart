@@ -5,8 +5,9 @@ import 'package:ai_chat/src/core/ws/ws.dart';
 import 'package:ai_chat/src/feature/chat/data/repository/chat_repository.dart';
 import 'package:ai_chat/src/feature/chat/model/chat_message.dart';
 import 'package:ai_chat/src/feature/chat/model/chat_server_event.dart';
-import 'package:ai_chat/src/feature/chats/data/repository/chats_repository.dart';
 import 'package:ai_chat/src/feature/settings/data/repository/settings_repository.dart';
+
+import 'fake_chats_repository.dart';
 
 /// Отправленный вопрос
 typedef SentMessage = ({String requestId, String text, String? chatId});
@@ -69,16 +70,17 @@ final class FakeChatRepository implements IChatRepository {
   }
 }
 
-/// [IRepositoryStorage] с [FakeChatRepository]. Остальные репозитории
-/// тестам экрана чата не нужны
+/// [IRepositoryStorage] с фейками чата и списка чатов. Настройки тестам
+/// не нужны
 final class FakeRepositoryStorage implements IRepositoryStorage {
-  FakeRepositoryStorage({required this.chat});
+  FakeRepositoryStorage({required this.chat, FakeChatsRepository? chats})
+    : chats = chats ?? FakeChatsRepository();
 
   @override
   final FakeChatRepository chat;
 
   @override
-  IChatsRepository get chats => throw UnimplementedError();
+  final FakeChatsRepository chats;
 
   @override
   ISettingsRepository get settings => throw UnimplementedError();

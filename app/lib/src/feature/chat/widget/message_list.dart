@@ -1,13 +1,17 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:ai_chat/src/core/constant/constant.dart';
 import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
+import 'package:ai_chat/src/feature/chat/model/chat_message.dart';
 import 'package:ai_chat/src/feature/chat/model/message_ids.dart';
 import 'package:ai_chat/src/feature/chat/model/message_role.dart';
+import 'package:ai_chat/src/feature/chat/model/message_status.dart';
 import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
 import 'package:ai_chat/src/feature/chat/widget/assistant_message.dart';
+import 'package:ai_chat/src/feature/chat/widget/message_menu_sheet.dart';
 import 'package:ai_chat/src/feature/chat/widget/scroll_to_bottom_button.dart';
 import 'package:ai_chat/src/feature/chat/widget/user_bubble.dart';
 import 'package:flutter/foundation.dart';
@@ -461,11 +465,33 @@ class _MessageItem extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(top: gap),
-      child: isUser
-          ? UserBubble(text: message.content)
-          : AssistantMessage(message: message),
+      // Есть всегда, меняется только обработчик: иначе по `done` ответ
+      // пересоздался бы и не допечатал хвост. Тап засчитывается только по
+      // самому сообщению, пустое место слева от вопроса меню не открывает
+      child: GestureDetector(
+        onLongPress: _canCopy(message)
+            ? () => unawaited(
+                MessageMenuSheet.show(context, text: message.content),
+              )
+            : null,
+        child: isUser
+            ? UserBubble(text: message.content)
+            : AssistantMessage(message: message),
+      ),
     );
   }
+
+  /// Ответ копируется, когда допечатан сервером: частичный текст ещё
+  /// растёт. Остановленный и прерванный ответ уже не изменится
+  static bool _canCopy(ChatMessage message) =>
+      message.content.isNotEmpty &&
+      switch (message.status) {
+        MessageStatus.pending || MessageStatus.streaming => false,
+        MessageStatus.complete ||
+        MessageStatus.cancelled ||
+        MessageStatus.interrupted ||
+        MessageStatus.failed => true,
+      };
 }
 
 /// [ScrollController], который держит список у конца: если перед

@@ -308,8 +308,8 @@ per feature exception) and shows it through `context.showMessage(...)`. Never su
 `packages/client_api` is a separate package: Retrofit `ClientApi` + freezed/json DTOs, and (from step
 8) the WebSocket protocol types. Endpoints and DTOs are added there, then `build_runner` is run
 **inside that package**. `core/api/ApiClient` only configures Dio (timeouts, headers,
-`TalkerDioLogger`); `Authorization` / `X-Client-Id` will be added by an interceptor in
-`core/api/` (step 10). REST responses use the envelope
+`TalkerDioLogger`); `Authorization` / `X-Client-Id` are added by `AuthHeadersInterceptor`
+(`core/api/`) — the same headers `WsClient` sends in the handshake. REST responses use the envelope
 `{"success": true, "data": …}` / `{"success": false, "message": "…"}`, which `ApiResponse<T>` already
 understands.
 

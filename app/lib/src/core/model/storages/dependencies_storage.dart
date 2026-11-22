@@ -38,9 +38,13 @@ final class DependenciesStorage implements IDependenciesStorage {
   }) async {
     const secureStorage = FlutterSecureStorage();
 
+    final clientId = await ClientIdStorage(secureStorage).getOrCreate();
+
     final apiClient = ApiClient(
       talker: mainTalker,
       baseUrl: Config.apiBaseUrl,
+      appToken: Config.appToken,
+      clientId: clientId,
     );
     final dio = apiClient.dio;
 
@@ -48,8 +52,6 @@ final class DependenciesStorage implements IDependenciesStorage {
       dio,
       baseUrl: Config.apiBaseUrl,
     );
-
-    final clientId = await ClientIdStorage(secureStorage).getOrCreate();
 
     // connect() не ждёт подключения: если сервер недоступен, старт
     // приложения не блокируется, клиент сам переподключается в фоне

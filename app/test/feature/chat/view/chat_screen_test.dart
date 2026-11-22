@@ -373,6 +373,23 @@ void main() {
         expect(scrollToBottomOpacity(tester), 0);
       });
 
+      testWidgets('переход к новому чату не показывает ошибку истории', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+        await openChat(tester, longHistory());
+
+        ChatScope.open(tester.element(find.byType(ChatScreen)));
+        // Кадры посреди перехода: уходящий список ещё в дереве
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 40));
+          expect(find.text(l10n.chatErrorGetMessages), findsNothing);
+        }
+        await tester.pumpAndSettle();
+
+        expect(find.byType(WelcomeView), findsOneWidget);
+      });
+
       testWidgets('«↓» появляется вдали от конца и возвращает к нему', (
         tester,
       ) async {

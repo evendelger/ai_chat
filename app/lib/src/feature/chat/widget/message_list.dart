@@ -214,6 +214,7 @@ class _MessageListState extends State<MessageList>
   @override
   Widget build(BuildContext context) {
     final ids = ChatScope.messageIdsOf(context, listen: true);
+    final chatId = ChatScope.chatIdOf(context, listen: true);
     final isLoadingHistory = ChatScope.isLoadingHistoryOf(
       context,
       listen: true,
@@ -225,6 +226,13 @@ class _MessageListState extends State<MessageList>
     );
 
     if (ids.isEmpty) {
+      // Открыт новый чат: у него нет истории, и список уходит в
+      // `AnimatedSwitcher` под приветствие. Без этого на время перехода
+      // мелькнула бы ошибка загрузки истории
+      if (chatId == null) {
+        return const SizedBox.shrink();
+      }
+
       return ValueListenableBuilder<double>(
         valueListenable: widget.bottomInset,
         builder: (context, inset, child) => Padding(

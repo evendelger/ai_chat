@@ -19,7 +19,7 @@ abstract class ModalSheetUtils {
     ),
     viewportBuilder: (context, child) {
       return SheetViewport(
-        padding: EdgeInsets.only(top: context.mediaQuery.padding.top),
+        padding: EdgeInsets.only(top: context.screenPadding.top),
         child: child,
       );
     },

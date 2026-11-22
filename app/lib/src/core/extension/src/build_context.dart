@@ -23,7 +23,9 @@ extension BuildContextX on BuildContext {
 
   MediaQueryData get mediaQuery => MediaQuery.of(this);
 
-  Size get screenSize => mediaQuery.size;
+  Size get screenSize => MediaQuery.sizeOf(this);
+
+  EdgeInsets get screenPadding => MediaQuery.paddingOf(this);
 
   ThemeData get theme => Theme.of(this);
 

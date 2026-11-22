@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:ai_chat/src/core/extension/extension.dart';
+import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
 import 'package:ai_chat/src/feature/chat/widget/connection_status_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 /// {@template chat_app_bar}
-/// Шапка экрана чата: заголовок чата, статус соединения и «Новый чат».
+/// Шапка экрана чата: меню, заголовок чата, статус соединения и «Новый чат».
+///
+/// Кнопка меню есть, только если экран лежит в [AppSideMenu].
 ///
 /// «Новый чат» скрыт на приветствии: новый чат уже открыт.
 /// {@endtemplate}
@@ -27,10 +30,18 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     final l10n = context.l10n;
     final title = ChatScope.titleOf(context, listen: true);
     final isWelcome = ChatScope.isWelcomeOf(context, listen: true);
+    final menu = AppSideMenu.maybeOf(context);
 
     return AppBar(
       toolbarHeight: _height,
       automaticallyImplyLeading: false,
+      leading: menu == null
+          ? null
+          : IconButton(
+              tooltip: l10n.chatOpenMenu,
+              icon: const Icon(Icons.menu_rounded),
+              onPressed: menu.open,
+            ),
       title: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

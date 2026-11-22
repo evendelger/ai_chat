@@ -36,9 +36,30 @@ class ChatsScope extends StatelessWidget {
   static NullaryScopeMethod get load =>
       _scope.nullary((context) => const ChatsEvent.load());
 
+  /// Загрузить список чатов и дождаться конца загрузки, для
+  /// `RefreshIndicator`
+  static Future<void> refresh(BuildContext context) async {
+    final bloc = context.read<ChatsBloc>();
+    // Подписка до события: состояние «загружено» не будет пропущено
+    final done = bloc.stream.firstWhere((state) => !state.isFetching);
+    bloc.add(const ChatsEvent.load());
+    await done;
+  }
+
   /// Удалить чат
   static UnaryScopeMethod<String> get delete =>
       _scope.unary((context, chatId) => ChatsEvent.delete(chatId: chatId));
+
+  /// Слушатель ошибок списка: [onError] вызывается на каждую новую ошибку
+  static Widget errorListener({
+    required void Function(BuildContext context, AppException error) onError,
+    required Widget child,
+  }) => BlocListener<ChatsBloc, ChatsState>(
+    listenWhen: (previous, current) =>
+        current.error != null && !identical(previous.error, current.error),
+    listener: (context, state) => onError(context, state.error!),
+    child: child,
+  );
 
   @override
   Widget build(BuildContext context) => BlocProvider<ChatsBloc>(

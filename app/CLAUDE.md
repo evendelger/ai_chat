@@ -175,6 +175,9 @@ repository only so far) — see `../docs/PLAN.md`, day 2. `chats` may depend on 
 Direction of dependencies: `feature/*` may import `core/*`; `core/*` must **not** import `feature/*`.
 Cross-feature imports are allowed only for `model/`, `data/` and `scope/` — never another feature's
 `view/` or `bloc/` internals.
+The one exception is `app`: it assembles features and may import their `widget/` (`MainShell` puts
+`ChatsDrawer` into `AppSideMenu`). `chat` opens the menu through `AppSideMenu.of(context)` from
+`core` and knows nothing about `chats`.
 
 ### Dependency injection — scopes, not a service locator
 

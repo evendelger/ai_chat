@@ -1,10 +1,15 @@
 import 'package:ai_chat/src/core/router/router.dart';
+import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:ai_chat/src/feature/app/widget/app_bottom_nav_bar.dart';
+import 'package:ai_chat/src/feature/chats/widget/chats_drawer.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
 /// {@template main_screen}
-/// Главный экран — оболочка с табами.
+/// Главный экран — оболочка с табами и боковым меню чатов.
+///
+/// Меню сдвигает вкладки целиком. `app` собирает фичи, поэтому только здесь
+/// разрешён импорт виджета другой фичи ([ChatsDrawer]).
 ///
 /// Порядок роутов в [_tabs] должен совпадать с порядком элементов
 /// в `AppBottomNavBar.items`.
@@ -22,7 +27,7 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AutoTabsRouter(
+    final tabs = AutoTabsRouter(
       routes: _tabs,
       builder: (context, child) {
         final tabsRouter = AutoTabsRouter.of(context);
@@ -40,5 +45,7 @@ class MainShell extends StatelessWidget {
         );
       },
     );
+
+    return AppSideMenu(menu: const ChatsDrawer(), child: tabs);
   }
 }

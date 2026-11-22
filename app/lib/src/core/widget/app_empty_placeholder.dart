@@ -12,6 +12,12 @@ class EmptyPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Text(context.l10n.emptyText),
+    child: Text(
+      text ?? context.l10n.emptyText,
+      textAlign: TextAlign.center,
+      style: context.textTheme.bodyMedium?.copyWith(
+        color: context.colorScheme.onSurfaceVariant,
+      ),
+    ),
   );
 }

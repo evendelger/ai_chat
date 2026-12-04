@@ -343,8 +343,9 @@ default: a project font is declared in `pubspec.yaml` and then referenced as
 `Color(0x...)` in widgets; sizes/paddings/radii into `UIConfig`.
 
 `assets/images/` and `assets/splash/` contain only `.gitkeep` — required, an empty declared asset dir
-breaks the build; `assets/icons/` holds a generic SVG set. Assets are referenced through generated
-Flutter Gen constants (`Assets.icons.home.svg()`), never by string path.
+breaks the build; `assets/icons/` holds only the SVGs the app uses — delete an icon together with its
+last use. Assets are referenced through generated Flutter Gen constants (`Assets.icons.home.svg()`),
+never by string path.
 
 ### Localization
 

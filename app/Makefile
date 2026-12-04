@@ -7,23 +7,6 @@ KEY_ALIAS ?= upload
 KEYSTORE_PATH ?= keystore.jks
 KEY_PROPERTIES_PATH ?= android/key.properties
 
-# ==== НОВЫЙ ПРОЕКТ ИЗ ШАБЛОНА ====
-
-# Пример:
-#   make rename NAME=my_app BUNDLE_ID=com.company.myapp APP_NAME="My App" DOMAIN=myapp.com
-DOMAIN ?= example.com
-
-.PHONY: rename
-rename:
-	@if [ -z "$(NAME)" ] || [ -z "$(BUNDLE_ID)" ] || [ -z "$(APP_NAME)" ]; then \
-		echo "Использование: make rename NAME=my_app BUNDLE_ID=com.company.myapp APP_NAME=\"My App\" [DOMAIN=myapp.com]"; \
-		exit 1; \
-	fi
-	dart run tool/rename.dart --name $(NAME) --bundle-id $(BUNDLE_ID) --app-name "$(APP_NAME)" --domain $(DOMAIN)
-	flutter pub get
-	flutter gen-l10n
-	dart run build_runner build -d
-
 # ==== CONFIG ====
 
 # config/*.json в .gitignore (в них APP_TOKEN). Создаёт недостающие из *.example.json,

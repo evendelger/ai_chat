@@ -202,7 +202,6 @@ class _AppTextFieldState extends State<AppTextField> {
                 hintText: widget.hintText,
                 prefixIcon: widget.prefixIcon,
                 contentPadding: widget.contentPadding,
-                // suffix: Assets.icons.calendar.svg(),
                 suffixIcon: widget.suffixIcon,
                 // error: errorText != null ? const SizedBox.shrink() : null,
                 errorText: widget.errorText != null ? '' : null,

@@ -1,0 +1,55 @@
+name: App
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/app.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - ".github/workflows/app.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: app/.fvmrc
+          cache: true
+
+      # Сгенерированный код (*.g.dart, *.freezed.dart, *.gr.dart, *.gen.dart) не в git.
+      - name: Codegen (client_api)
+        working-directory: app/packages/client_api
+        run: |
+          dart pub get
+          dart run build_runner build -d
+
+      - name: Codegen (app)
+        run: |
+          flutter pub get
+          dart run build_runner build -d
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test (app)
+        run: flutter test
+
+      - name: Test (client_api)
+        working-directory: app/packages/client_api
+        run: dart test

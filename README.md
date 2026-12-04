@@ -1,5 +1,9 @@
 # AI Chat
 
+[![Server](https://github.com/evendelger/ai_chat/actions/workflows/server.yml/badge.svg)](https://github.com/evendelger/ai_chat/actions/workflows/server.yml)
+[![App](https://github.com/evendelger/ai_chat/actions/workflows/app.yml/badge.svg)](https://github.com/evendelger/ai_chat/actions/workflows/app.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Чат с LLM: Flutter-клиент и Go-сервер. Ответ модели приходит по WebSocket
 токен за токеном, чаты и история хранятся на сервере в SQLite.
 

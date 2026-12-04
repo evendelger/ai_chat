@@ -358,7 +358,8 @@ A new locale needs `app_<locale>.arb` plus an entry in `CFBundleLocalizations` i
 `build.yaml` restricts builders to globs — **a file outside them is silently skipped by codegen**,
 which is the most common "why isn't my `.freezed.dart` generated" trap:
 
-- `freezed` → `feature/**/model/**`, `core/model/models/**`, `feature/**/bloc/**`, `feature/**/cubit/**`
+- `freezed` → `feature/**/model/**`, `core/model/models/**`, `core/bloc/**`, `feature/**/bloc/**`,
+  `feature/**/cubit/**`
 - `json_serializable` → `feature/**/model/**`, `core/model/models/**`
 
 Generated, never hand-edited: `*.g.dart`, `*.freezed.dart`, `*.gr.dart`,

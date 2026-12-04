@@ -11,8 +11,8 @@ import 'package:ai_chat/src/feature/chats/model/chats_exception.dart';
 import 'package:ai_chat/src/feature/chats/scope/chats_scope.dart';
 import 'package:ai_chat/src/feature/chats/widget/chat_tile.dart';
 import 'package:ai_chat/src/feature/chats/widget/chats_drawer.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/helpers.dart';
 

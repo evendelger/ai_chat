@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:ai_chat/src/core/widget/widget.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef CubitNullaryWithContext<C extends Cubit<S>, S> =
     FutureOr<void> Function(

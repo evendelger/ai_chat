@@ -1,6 +1,6 @@
 import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template scroll_to_bottom_button}
 /// Круглая кнопка «↓»: прокрутить к концу чата.

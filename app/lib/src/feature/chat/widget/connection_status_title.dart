@@ -1,7 +1,7 @@
 import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/core/ws/ws.dart';
 import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template connection_status_title}
 /// Подзаголовок AppBar со статусом соединения: «Подключение…» или

@@ -1,5 +1,5 @@
 import 'package:ai_chat/src/feature/settings/scope/settings_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template app_scope}
 /// Scope для всего приложения

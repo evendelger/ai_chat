@@ -4,8 +4,8 @@ import 'package:ai_chat/src/core/router/router.dart';
 import 'package:ai_chat/src/core/theme/theme.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum MessageType {
   success,

@@ -1,7 +1,7 @@
 import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
 import 'package:ai_chat/src/feature/chats/scope/chats_scope.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template main_wrapper_page}
 /// Обёртка ветки главного экрана с табами. Сюда добавляются scope и

@@ -3,7 +3,7 @@ import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:ai_chat/src/feature/app/widget/app_bottom_nav_bar.dart';
 import 'package:ai_chat/src/feature/chats/widget/chats_drawer.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template main_screen}
 /// Главный экран — оболочка с табами и боковым меню чатов.

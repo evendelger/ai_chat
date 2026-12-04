@@ -4,8 +4,8 @@ import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
 import 'package:ai_chat/src/feature/chat/widget/connection_status_title.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template chat_app_bar}
 /// Шапка экрана чата: меню, заголовок чата, статус соединения и «Новый чат».

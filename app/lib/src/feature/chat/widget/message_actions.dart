@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:ai_chat/src/core/extension/extension.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template message_actions}
 /// Ряд действий под ответом, как в ChatGPT/Claude: пока только

@@ -2,7 +2,7 @@ import 'package:ai_chat/src/core/model/model.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:ai_chat/src/feature/app/widget/app_configuration.dart';
 import 'package:ai_chat/src/feature/app/widget/app_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppRoot extends StatelessWidget {
   const AppRoot({

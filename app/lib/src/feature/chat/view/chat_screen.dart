@@ -11,8 +11,8 @@ import 'package:ai_chat/src/feature/chat/widget/message_list.dart';
 import 'package:ai_chat/src/feature/chat/widget/prompt_suggestions.dart';
 import 'package:ai_chat/src/feature/chat/widget/welcome_view.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:keyboard_controller/keyboard_controller.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template chat_screen}
 /// Экран диалога с моделью.

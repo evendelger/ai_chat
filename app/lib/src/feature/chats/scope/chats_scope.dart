@@ -3,8 +3,8 @@ import 'package:ai_chat/src/core/model/model.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:ai_chat/src/feature/chats/bloc/chats_bloc.dart';
 import 'package:ai_chat/src/feature/chats/model/chat_summary.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template chats_scope}
 /// Список чатов для бокового меню. Загружается при создании.

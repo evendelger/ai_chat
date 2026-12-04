@@ -16,6 +16,7 @@ analyzer:
     - "**/*.gr.dart" # Генерируемые маршруты (auto_route / другие)
     - "**/*.config.dart" # Сгенерированные конфигурационные файлы
     - "**/generated/**" # Папки с автогенерируемыми исходниками
+    - "lib/src/core/constant/l10n/arb/*.dart" # gen-l10n (импорты из flutter_localizations, см. app_localizations_delegates.dart)
     - "**/*.lock" # Временные/lock файлы генераторов (если создаются)
   errors:
     avoid_dynamic_calls: error # Запрет неявных dynamic вызовов (типобезопасность)

@@ -41,9 +41,9 @@ make watch-runner
 flutter gen-l10n
 
 # Checks (run all three before declaring work done)
-flutter analyze                # no errors/warnings (see "Known analyzer noise" below)
+flutter analyze                # no issues at all, infos included
 flutter test
-dart fix --apply
+dart fix --apply               # --dry-run first; it may rewrite imports across the app
 
 # Build
 make build-android             # appbundle, production
@@ -55,10 +55,13 @@ Verification bar for any change: `flutter analyze` clean, `flutter test` green, 
 touching platform config or assets — an actual build
 (`flutter build apk --debug --flavor development --dart-define-from-file=config/development.json`).
 
-**Known analyzer noise:** ~44 `deprecated_member_use` infos — Flutter 3.47+ deprecated
-`package:flutter/material.dart` / `cupertino.dart` in favour of the `material_ui` / `cupertino_ui`
-packages. The migration is deliberately postponed (it belongs in the template first). Don't fix these
-piecemeal; any other issue must be fixed.
+**Material UI:** the app imports `package:material_ui` / `package:cupertino_ui`, never
+`package:flutter/material.dart` / `cupertino.dart` (deprecated since Flutter 3.47). The generated
+`AppLocalizations.localizationsDelegates` still registers the legacy `flutter_localizations` delegates,
+which `material_ui` widgets don't see — pass `appLocalizationsDelegates`
+(`core/constant/l10n/app_localizations_delegates.dart`) to `localizationsDelegates` instead. A
+dependency that still builds legacy `Material` / `Theme` (e.g. `smooth_sheets` before 1.4) breaks
+`material_ui` widgets under it with "No Material widget found" — upgrade it rather than mixing.
 
 ## Project specifics
 

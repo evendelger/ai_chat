@@ -2,7 +2,7 @@ import 'package:ai_chat/src/core/constant/constant.dart';
 import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template welcome_view}
 /// Приветствие нового чата: логотип и «Чем могу помочь?».

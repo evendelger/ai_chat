@@ -1,6 +1,6 @@
 import 'package:ai_chat/src/core/router/app_router.dart';
 import 'package:ai_chat/src/core/router/app_router_observer.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 typedef RouterWidgetBuilder =
     Widget Function(

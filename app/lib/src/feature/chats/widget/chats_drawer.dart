@@ -7,8 +7,8 @@ import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
 import 'package:ai_chat/src/feature/chats/scope/chats_scope.dart';
 import 'package:ai_chat/src/feature/chats/widget/chat_tile.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template chats_drawer}
 /// Боковое меню: «Новый чат» и список чатов.

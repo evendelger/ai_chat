@@ -2,7 +2,7 @@ import 'package:ai_chat/src/core/constant/config.dart';
 import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template modal_bottom_sheet_page}
 /// Модальное окно

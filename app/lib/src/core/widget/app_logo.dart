@@ -1,5 +1,5 @@
 import 'package:ai_chat/src/core/constant/constant.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template logo}
 /// Лого приложкеия

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:ai_chat/src/core/extension/extension.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template typing_indicator}
 /// Три пульсирующие точки: ответ ещё не начал печататься.

@@ -1,5 +1,5 @@
 import 'package:ai_chat/src/core/extension/extension.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template user_bubble}
 /// Вопрос пользователя: пузырь справа, не шире 80% ширины списка.

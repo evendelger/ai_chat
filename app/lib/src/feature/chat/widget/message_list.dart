@@ -15,8 +15,8 @@ import 'package:ai_chat/src/feature/chat/widget/message_menu_sheet.dart';
 import 'package:ai_chat/src/feature/chat/widget/scroll_to_bottom_button.dart';
 import 'package:ai_chat/src/feature/chat/widget/user_bubble.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:keyboard_controller/keyboard_controller.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// {@template message_list}

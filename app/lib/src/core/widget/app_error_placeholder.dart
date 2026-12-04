@@ -1,6 +1,6 @@
 import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppErrorPlaceholder extends StatelessWidget {
   const AppErrorPlaceholder({

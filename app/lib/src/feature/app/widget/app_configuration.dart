@@ -4,8 +4,8 @@ import 'package:ai_chat/src/core/constant/constant.dart';
 import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/core/router/router.dart';
 import 'package:ai_chat/src/core/theme/theme.dart';
-import 'package:flutter/material.dart';
 import 'package:keyboard_controller/keyboard_controller.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppConfiguration extends StatelessWidget {
   const AppConfiguration({super.key});
@@ -17,7 +17,7 @@ class AppConfiguration extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.lightTheme,
         onGenerateTitle: (context) => context.l10n.appName,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: config,
         builder: (context, child) {

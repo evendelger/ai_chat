@@ -5,9 +5,9 @@ import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
 import 'package:ai_chat/src/feature/chats/model/chat_summary.dart';
 import 'package:ai_chat/src/feature/chats/scope/chats_scope.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template chat_tile}
 /// Чат в боковом меню.

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:ai_chat/src/core/constant/config.dart';
 import 'package:ai_chat/src/core/extension/extension.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Оверлей-виджет для отображения временного сообщения в верхней части экрана.
 ///

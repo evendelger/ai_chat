@@ -1,6 +1,6 @@
 import 'package:ai_chat/src/core/model/model.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RepositoryScope extends Scope {
   const RepositoryScope({

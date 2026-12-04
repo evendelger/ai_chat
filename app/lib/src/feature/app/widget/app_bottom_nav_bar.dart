@@ -4,7 +4,7 @@ import 'package:ai_chat/src/core/theme/app_animations.dart';
 import 'package:ai_chat/src/feature/app/model/nav_item.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template app_bottom_nav_bar}
 /// Нижняя панель навигации

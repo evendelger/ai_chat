@@ -4,8 +4,8 @@ import 'dart:math' as math;
 import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show kMinFlingVelocity;
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template app_side_menu}
 /// Боковое меню, которое сдвигает контент вправо, как в ChatGPT.

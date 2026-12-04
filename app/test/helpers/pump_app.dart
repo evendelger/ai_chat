@@ -1,9 +1,9 @@
 import 'package:ai_chat/src/core/constant/constant.dart';
 import 'package:ai_chat/src/core/model/model.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keyboard_controller/keyboard_controller.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Хелпер для рендеринга виджета с локализациями приложения
 extension PumpApp on WidgetTester {
@@ -11,7 +11,7 @@ extension PumpApp on WidgetTester {
   /// `ChatScope`
   Future<void> pumpApp(Widget widget, {IRepositoryStorage? repository}) {
     final app = MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => KeyboardScope(child: child!),
       home: widget,

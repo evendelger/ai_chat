@@ -2,8 +2,8 @@ import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:ai_chat/src/feature/settings/bloc/settings_bloc.dart';
 import 'package:ai_chat/src/feature/settings/enum/theme_type.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template settings_scope}
 /// Локальные настройки приложения: пока только тема.

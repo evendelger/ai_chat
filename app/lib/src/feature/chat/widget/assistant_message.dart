@@ -8,9 +8,9 @@ import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
 import 'package:ai_chat/src/feature/chat/widget/message_actions.dart';
 import 'package:ai_chat/src/feature/chat/widget/typing_indicator.dart';
 import 'package:ai_chat/src/feature/chat/widget/typing_pacer.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template assistant_message}
 /// Ответ модели: markdown на всю ширину, без пузыря.

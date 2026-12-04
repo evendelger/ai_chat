@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/core/utils/utils.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Действие над сообщением из [MessageMenuSheet]
 enum _MessageAction { copy }

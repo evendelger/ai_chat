@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Минимальный экран ошибки при неудачной инициализации приложения.
 class AppError extends StatelessWidget {

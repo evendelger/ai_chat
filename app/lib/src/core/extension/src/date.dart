@@ -1,6 +1,6 @@
 import 'package:ai_chat/src/core/extension/extension.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension DateTimeFormattingX on DateTime {
   /// dd.MM.yyyy

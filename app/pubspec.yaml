@@ -32,12 +32,14 @@ dependencies:
   talker_bloc_logger: ^5.1.17
   flutter_native_splash: ^2.4.8
   auto_route: ^11.1.0
-  smooth_sheets: ^1.0.2
+  smooth_sheets: ^1.4.0
   web_socket_channel: ^3.0.3
   uuid: ^4.6.0
   keyboard_controller: ^0.1.1
   super_sliver_list: ^0.4.1
   gpt_markdown: ^1.4.1
+  material_ui: ^1.12.0
+  cupertino_ui: ^1.1.7
 
 dev_dependencies:
   flutter_test:

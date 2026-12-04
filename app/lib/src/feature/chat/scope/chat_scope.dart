@@ -7,8 +7,8 @@ import 'package:ai_chat/src/feature/chat/model/chat_message.dart';
 import 'package:ai_chat/src/feature/chat/model/message_ids.dart';
 import 'package:ai_chat/src/feature/chat/model/message_role.dart';
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// {@template chat_scope}
@@ -32,7 +32,8 @@ class ChatScope extends StatelessWidget {
       _scope.select((state) => state.chatId);
 
   /// Заголовок открытого чата. `null`, пока сервер не создал чат
-  static ScopeData<String?> get titleOf => _scope.select((state) => state.title);
+  static ScopeData<String?> get titleOf =>
+      _scope.select((state) => state.title);
 
   static ScopeData<WsStatus> get connectionOf =>
       _scope.select((state) => state.connection);

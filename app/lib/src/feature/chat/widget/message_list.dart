@@ -20,7 +20,7 @@ import 'package:keyboard_controller/keyboard_controller.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 /// {@template message_list}
-/// Список сообщений открытого чата. Скролл по варианту B из `docs/PLAN.md`.
+/// Список сообщений открытого чата. Скролл как в ChatGPT и Claude.
 ///
 /// - Отправленный вопрос плавно уезжает к верху экрана, ответ печатается
 ///   под ним. Для этого вопрос, отправленный последним (якорь), и всё после

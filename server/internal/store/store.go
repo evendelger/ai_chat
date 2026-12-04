@@ -24,7 +24,7 @@ const (
 	RoleAssistant = "assistant"
 )
 
-// Статусы сообщений. Правила переходов — в docs/PLAN.md, «Модель данных».
+// Статусы сообщений. Правила переходов — в server/README.md, «Статусы сообщений».
 const (
 	StatusComplete    = "complete"
 	StatusStreaming   = "streaming"

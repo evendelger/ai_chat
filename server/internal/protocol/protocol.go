@@ -1,5 +1,5 @@
 // Package protocol описывает JSON-сообщения WebSocket /ws.
-// Таблицы типов и полей — в docs/PLAN.md, раздел «WebSocket /ws».
+// Таблицы типов и полей — в server/README.md, раздел «WebSocket /ws».
 package protocol
 
 // Типы сообщений клиент → сервер.

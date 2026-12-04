@@ -7,7 +7,7 @@
 слоистая feature-архитектура, BLoC, DI через scope, Auto Route,
 Retrofit-клиент.
 
-План, протокол и шаги: [../docs/PLAN.md](../docs/PLAN.md).
+Протокол и устройство сервера: [../server/README.md](../server/README.md).
 
 ---
 

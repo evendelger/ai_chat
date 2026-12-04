@@ -115,3 +115,7 @@ X-Client-Id: <uuid>
   REST и WebSocket-протокол, устройство сессии;
 - [app/README.md](app/README.md) — флейворы, сборка, кодогенерация,
   локализация.
+
+## Лицензия
+
+[MIT](LICENSE)

@@ -73,8 +73,9 @@ lib/src/
   core/          # api, bloc (DataBloc), database (SharedPreferences), router,
                  # theme, utils, widget, scope-обёртки для DI
   feature/
-    app/         # bootstrap, корневые роуты, оболочка с табами
-    chat/        # экран диалога
+    app/         # bootstrap, корневые роуты, главный экран с боковым меню
+    chat/        # экран диалога: стриминг ответа по WebSocket, стоп, копирование
+    chats/       # список чатов в боковом меню, переключение и удаление
     settings/    # локальные настройки (тема)
 ```
 

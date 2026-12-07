@@ -44,6 +44,9 @@ type ClientMsg struct {
 	ID     string `json:"id"`
 	ChatID string `json:"chat_id,omitempty"`
 	Text   string `json:"text,omitempty"`
+	// Keep — в cancel: сколько символов (рун) ответа клиент успел показать.
+	// Ответ сохраняется обрезанным до них. nil — сохранить всё, что пришло от модели.
+	Keep *int `json:"keep,omitempty"`
 }
 
 // ServerMsg — сообщение клиенту. Собирается конструкторами ниже:

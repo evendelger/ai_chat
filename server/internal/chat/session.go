@@ -40,6 +40,7 @@ type Store interface {
 	BeginTurn(ctx context.Context, clientID, chatID, userMsgID, text string) (string, error)
 	FinishMessage(ctx context.Context, id, content, status string) error
 	DeleteTurn(ctx context.Context, userMsgID, assistantMsgID string) error
+	CutAnswer(ctx context.Context, clientID, userMsgID string, keep int) (bool, error)
 	History(ctx context.Context, chatID string, limit int) ([]store.Message, error)
 }
 
@@ -70,6 +71,9 @@ type Session struct {
 type generation struct {
 	id     string
 	cancel context.CancelCauseFunc
+	// keep — под Session.mu: сколько символов ответа клиент успел показать,
+	// когда нажал «Стоп». nil — отмены с keep не было.
+	keep *int
 }
 
 // NewSession создаёт сессию поверх уже открытого соединения.
@@ -224,7 +228,11 @@ func (s *Session) handle(data []byte) {
 	case protocol.TypeUserMessage:
 		s.startGeneration(m)
 	case protocol.TypeCancel:
-		s.cancelGeneration(m.ID)
+		if m.Keep != nil && *m.Keep < 0 {
+			s.send(protocol.Error(m.ID, protocol.CodeBadRequest, "keep must not be negative"))
+			return
+		}
+		s.cancelGeneration(m.ID, m.Keep)
 	default:
 		s.send(protocol.Error(m.ID, protocol.CodeBadRequest, "unknown type"))
 	}
@@ -261,11 +269,20 @@ func (s *Session) startGeneration(m protocol.ClientMsg) {
 
 		// active снимаем до отправки финального сообщения: получив done,
 		// клиент сразу может прислать следующий вопрос и не должен получить busy.
+		// keep читаем там же: cancel, пришедший позже, обрежет ответ сам.
 		s.mu.Lock()
 		if s.active == g {
 			s.active = nil
 		}
+		keep := g.keep
 		s.mu.Unlock()
+
+		// Ответ уже сохранён: обрезаем его до того, что видел пользователь.
+		// Это и cancel, пришедший, пока ответ сохранялся, и ответ, дошедший
+		// до конца раньше отмены.
+		if keep != nil && s.cutAnswer(m.ID, *keep) && final.Type == protocol.TypeDone {
+			final = protocol.Done(m.ID, protocol.ReasonCancelled)
+		}
 
 		if final.Type != "" {
 			s.send(final)
@@ -273,13 +290,27 @@ func (s *Session) startGeneration(m protocol.ClientMsg) {
 	}()
 }
 
-// cancelGeneration отменяет генерацию запроса id. Если она уже закончилась
-// (done в пути к клиенту) или id чужой — ничего не делает: отмена идемпотентна.
-func (s *Session) cancelGeneration(id string) {
+// cancelGeneration отменяет генерацию запроса id. keep — сколько символов
+// ответа видел пользователь: сохранённый ответ обрезается до них.
+//
+// Генерация может уже закончиться, пока ответ допечатывается у клиента.
+// Тогда отменять нечего, но ответ с keep всё равно обрезается — синхронно,
+// до следующей команды: следующий вопрос уйдёт в модель уже с обрезанным
+// ответом. Отмена идемпотентна: повторная или чужая ничего не делает.
+func (s *Session) cancelGeneration(id string, keep *int) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.active != nil && s.active.id == id {
-		s.active.cancel(errCancelledByClient)
+	if g := s.active; g != nil && g.id == id {
+		if keep != nil {
+			g.keep = keep
+		}
+		g.cancel(errCancelledByClient)
+		s.mu.Unlock()
+		return
+	}
+	s.mu.Unlock()
+
+	if keep != nil {
+		s.cutAnswer(id, *keep)
 	}
 }
 
@@ -415,6 +446,22 @@ func (s *Session) finishMessage(log *slog.Logger, id, content, status string) {
 	if err := s.store.FinishMessage(ctx, id, content, status); err != nil {
 		log.Error("save answer", "status", status, "err", err)
 	}
+}
+
+// cutAnswer обрезает ответ на запрос id до keep символов. Ошибку только
+// логирует: у клиента ответ уже обрезан, в БД останется полный текст.
+func (s *Session) cutAnswer(id string, keep int) bool {
+	ctx, cancel := s.dbCtx()
+	defer cancel()
+	cut, err := s.store.CutAnswer(ctx, s.clientID, id, keep)
+	if err != nil {
+		s.log.Error("cut answer", "request_id", id, "err", err)
+		return false
+	}
+	if cut {
+		s.log.Info("answer cut to what the client showed", "request_id", id, "keep", keep)
+	}
+	return cut
 }
 
 func (s *Session) deleteTurn(log *slog.Logger, userMsgID, assistantMsgID string) {

@@ -161,6 +161,69 @@ func TestFinishMessage_NotFound(t *testing.T) {
 	}
 }
 
+func TestCutAnswer(t *testing.T) {
+	s := newTestStore(t)
+	ctx := context.Background()
+	c := mustCreateChat(t, s, "client-1", "t")
+	a1 := mustBeginTurn(t, s, "client-1", c.ID, "u1", "первый")
+	mustFinish(t, s, a1, "первый ответ", StatusComplete)
+	a2 := mustBeginTurn(t, s, "client-1", c.ID, "u2", "второй")
+
+	answer := func(id string) Message {
+		t.Helper()
+		msgs, err := s.GetMessages(ctx, "client-1", c.ID)
+		if err != nil {
+			t.Fatalf("GetMessages: %v", err)
+		}
+		for _, m := range msgs {
+			if m.ID == id {
+				return m
+			}
+		}
+		t.Fatalf("message %s not found", id)
+		return Message{}
+	}
+	cut := func(clientID, userMsgID string, keep int, want bool) {
+		t.Helper()
+		got, err := s.CutAnswer(ctx, clientID, userMsgID, keep)
+		if err != nil || got != want {
+			t.Fatalf("CutAnswer(%s, %s, %d) = %v, %v; want %v", clientID, userMsgID, keep, got, err, want)
+		}
+	}
+
+	// Генерация ещё идёт: ответ пишет она.
+	cut("client-1", "u2", 1, false)
+
+	mustFinish(t, s, a2, "Ответ 👋 мир", StatusComplete)
+	cut("client-2", "u2", 1, false)   // чужой клиент
+	cut("client-1", a2, 1, false)     // id ответа, а не вопроса
+	cut("client-1", "u1", 1, false)   // ход не последний
+	cut("client-1", "u2", 100, false) // ответ короче keep
+	if m := answer(a2); m.Content != "Ответ 👋 мир" || m.Status != StatusComplete {
+		t.Fatalf("answer changed without a cut: %+v", m)
+	}
+
+	// keep — в рунах: эмодзи — одна руна, кириллица не режется посередине.
+	cut("client-1", "u2", 7, true)
+	if m := answer(a2); m.Content != "Ответ 👋" || m.Status != StatusCancelled {
+		t.Fatalf("answer = %q %s, want %q cancelled", m.Content, m.Status, "Ответ 👋")
+	}
+	cut("client-1", "u2", 0, true)
+	if m := answer(a2); m.Content != "" || m.Status != StatusCancelled {
+		t.Fatalf("answer = %q %s, want empty cancelled", m.Content, m.Status)
+	}
+	if m := answer(a1); m.Content != "первый ответ" || m.Status != StatusComplete {
+		t.Fatalf("earlier answer changed: %+v", m)
+	}
+}
+
+func mustFinish(t *testing.T, s *Store, id, content, status string) {
+	t.Helper()
+	if err := s.FinishMessage(context.Background(), id, content, status); err != nil {
+		t.Fatalf("FinishMessage: %v", err)
+	}
+}
+
 func TestDeleteTurn_KeepsChatAndOtherMessages(t *testing.T) {
 	s := newTestStore(t)
 	ctx := context.Background()

@@ -211,6 +211,66 @@ func (s *Store) FinishMessage(ctx context.Context, id, content, status string) e
 	return requireAffected(res, "finish message")
 }
 
+// CutAnswer обрезает ответ на вопрос userMsgID клиента до первых keep символов
+// (рун) и ставит ему статус cancelled: пользователь остановил ответ, пока тот
+// допечатывался, и остального не видел. Ответ меняется, только если генерация
+// его закончена и ход последний в чате: на полный текст более раннего ответа
+// уже могли опираться следующие. Возвращает true, если ответ обрезан;
+// false — если ответа нет, он не подходит или короче keep.
+func (s *Store) CutAnswer(ctx context.Context, clientID, userMsgID string, keep int) (bool, error) {
+	cut := false
+	err := s.inTx(ctx, func(tx *sql.Tx) error {
+		// a — сообщение сразу после вопроса u и последнее в чате.
+		var id, content string
+		err := tx.QueryRowContext(ctx, `
+			SELECT a.id, a.content FROM messages u
+			JOIN chats c ON c.id = u.chat_id
+			JOIN messages a ON a.chat_id = u.chat_id AND a.rowid > u.rowid
+			WHERE u.id = ? AND u.role = ? AND c.client_id = ?
+			  AND a.role = ? AND a.status <> ?
+			  AND NOT EXISTS (SELECT 1 FROM messages b
+			    WHERE b.chat_id = u.chat_id AND b.rowid > u.rowid AND b.rowid <> a.rowid)`,
+			userMsgID, RoleUser, clientID, RoleAssistant, StatusStreaming).Scan(&id, &content)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+
+		prefix := prefixRunes(content, keep)
+		if len(prefix) == len(content) {
+			return nil
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE messages SET content = ?, status = ? WHERE id = ?`,
+			prefix, StatusCancelled, id); err != nil {
+			return err
+		}
+		cut = true
+		return nil
+	})
+	if err != nil {
+		return false, fmt.Errorf("cut answer: %w", err)
+	}
+	return cut, nil
+}
+
+// prefixRunes — первые n рун s. Режет по границе руны и не перекодирует байты.
+func prefixRunes(s string, n int) string {
+	if n <= 0 {
+		return ""
+	}
+	i := 0
+	for pos := range s {
+		if i == n {
+			return s[:pos]
+		}
+		i++
+	}
+	return s
+}
+
 // DeleteTurn удаляет пару сообщений хода (ошибка провайдера до первого токена).
 // Чат остаётся, даже если в нём больше нет сообщений.
 func (s *Store) DeleteTurn(ctx context.Context, userMsgID, assistantMsgID string) error {

@@ -198,6 +198,12 @@ func (c *client) cancel(id string) {
 	c.send(protocol.ClientMsg{Type: protocol.TypeCancel, ID: id})
 }
 
+// cancelKeep — cancel от клиента, показавшего keep символов ответа.
+func (c *client) cancelKeep(id string, keep int) {
+	c.t.Helper()
+	c.send(protocol.ClientMsg{Type: protocol.TypeCancel, ID: id, Keep: &keep})
+}
+
 // readRaw возвращает кадр как есть, без разбора JSON.
 func (c *client) readRaw() []byte {
 	c.t.Helper()
@@ -418,6 +424,65 @@ func TestCancel(t *testing.T) {
 	}
 }
 
+// Клиент печатает ответ медленнее, чем тот приходит. «Стоп» присылает, сколько
+// символов пользователь увидел, и ответ сохраняется только до них.
+func TestCancelKeepsWhatClientShowed(t *testing.T) {
+	t.Run("during generation", func(t *testing.T) {
+		e := newEnv(t, blockAfter("Здрав", "ствуйте"))
+		c := e.dial("c1")
+
+		c.userMessage("r1", "", "вопрос")
+		chatID := c.expect(protocol.TypeChatCreated).ChatID
+		start := c.expect(protocol.TypeStart)
+		c.expect(protocol.TypeToken)
+		c.expect(protocol.TypeToken)
+		c.cancelKeep("r1", 3)
+		c.expectDone("r1", protocol.ReasonCancelled)
+
+		e.assertMessages("c1", chatID, []msg{
+			{"r1", store.RoleUser, "вопрос", store.StatusComplete},
+			{start.MessageID, store.RoleAssistant, "Здр", store.StatusCancelled},
+		})
+	})
+
+	t.Run("after done", func(t *testing.T) {
+		calls := make(chan []llm.Message, 2)
+		e := newEnv(t, fakeProvider(func(_ context.Context, history []llm.Message, onDelta func(string)) error {
+			calls <- slices.Clone(history)
+			onDelta("полный ответ")
+			return nil
+		}))
+		c := e.dial("c1")
+
+		chatID, answerID := c.turn("r1", "", "первый")
+		<-calls
+		// Генерация кончилась: отменять нечего, done уже пришёл. Ответ
+		// обрезается до следующей команды — следующий вопрос уходит в модель
+		// уже с обрезанным ответом.
+		c.cancelKeep("r1", 6)
+		_, secondID := c.turn("r2", chatID, "второй")
+
+		want := []llm.Message{
+			{Role: llm.RoleUser, Text: "первый"},
+			{Role: llm.RoleAssistant, Text: "полный"},
+			{Role: llm.RoleUser, Text: "второй"},
+		}
+		if got := <-calls; !slices.Equal(got, want) {
+			t.Errorf("second history = %+v, want %+v", got, want)
+		}
+
+		// Ход уже не последний: поздний cancel ничего не меняет.
+		c.cancelKeep("r1", 1)
+		c.turn("r3", chatID, "третий")
+		got := e.messages("c1", chatID)
+		if len(got) != 6 ||
+			got[1] != (msg{answerID, store.RoleAssistant, "полный", store.StatusCancelled}) ||
+			got[3] != (msg{secondID, store.RoleAssistant, "полный ответ", store.StatusComplete}) {
+			t.Errorf("messages = %+v", got)
+		}
+	})
+}
+
 func TestBusy(t *testing.T) {
 	e := newEnv(t, blockAfter("кусок"))
 	c := e.dial("c1")
@@ -584,6 +649,7 @@ func TestBadRequests(t *testing.T) {
 		{"no id", false, `{"type":"user_message","text":"x"}`, "", protocol.CodeBadRequest},
 		{"id too long", false, userMessage(strings.Repeat("x", 129), "", "x"), "", protocol.CodeBadRequest},
 		{"unknown type", false, `{"type":"hello","id":"u1"}`, "u1", protocol.CodeBadRequest},
+		{"negative keep", false, `{"type":"cancel","id":"dup","keep":-1}`, "dup", protocol.CodeBadRequest},
 		{"empty text", false, userMessage("e1", "", " \n\t "), "e1", protocol.CodeBadRequest},
 		{"chat_id too long", false, userMessage("l1", strings.Repeat("x", 129), "x"), "l1", protocol.CodeBadRequest},
 		{"missing chat", false, userMessage("m1", "no-such-chat", "x"), "m1", protocol.CodeNotFound},

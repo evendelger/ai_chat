@@ -7,6 +7,17 @@
 Чат с LLM: Flutter-клиент и Go-сервер. Ответ модели приходит по WebSocket
 токен за токеном, чаты и история хранятся на сервере в SQLite.
 
+<p align="center">
+  <img src=".github/assets/stream.gif" width="280" alt="Стриминг ответа и остановка генерации">
+</p>
+
+<p align="center">
+  <img src=".github/assets/chat_short.png" width="200" alt="Ответ с блоком кода">
+  <img src=".github/assets/chat_long_1.png" width="200" alt="Ответ с таблицей">
+  <img src=".github/assets/chat_long_2.png" width="200" alt="Подсветка кода">
+  <img src=".github/assets/drawer.png" width="200" alt="Боковое меню со списком чатов">
+</p>
+
 ```
                     REST: список чатов, история, удаление
 Flutter (app/)  ───────────────────────────────────────────►  Go-сервер (server/)  ──SSE──►  Gemini

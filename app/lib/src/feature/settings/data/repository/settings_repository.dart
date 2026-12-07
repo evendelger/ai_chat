@@ -25,9 +25,10 @@ final class SettingsRepository implements ISettingsRepository {
     final themeMode = _settingsDao.themeMode.value;
 
     return SettingsData(
-      themeType: AppThemeType.values
-          .where((type) => type.name == themeMode)
-          .firstOrNull ??
+      themeType:
+          AppThemeType.values
+              .where((type) => type.name == themeMode)
+              .firstOrNull ??
           AppThemeType.system,
     );
   }

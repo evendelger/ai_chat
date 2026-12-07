@@ -34,5 +34,11 @@ void main() {
 
       expect(json, {'type': 'cancel', 'id': 'r1'});
     });
+
+    test('keep уходит, только когда задан', () {
+      final json = const CancelCommand(id: 'r1', keep: 0).toJson();
+
+      expect(json, {'type': 'cancel', 'id': 'r1', 'keep': 0});
+    });
   });
 }

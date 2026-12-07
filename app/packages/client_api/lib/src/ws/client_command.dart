@@ -20,9 +20,17 @@ final class UserMessageCommand extends ClientCommand {
 }
 
 final class CancelCommand extends ClientCommand {
-  const CancelCommand({required this.id});
+  const CancelCommand({required this.id, this.keep});
   final String id;
 
+  /// Сколько символов (code points) ответа клиент успел показать: сервер
+  /// сохранит ответ только до них. `null` — сохранить всё, что пришло
+  final int? keep;
+
   @override
-  Map<String, Object?> toJson() => {'type': 'cancel', 'id': id};
+  Map<String, Object?> toJson() => {
+    'type': 'cancel',
+    'id': id,
+    if (keep != null) 'keep': keep,
+  };
 }

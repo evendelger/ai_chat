@@ -15,8 +15,14 @@ sealed class ChatEvent with _$ChatEvent {
   const factory ChatEvent.sendPressed({required String text}) =
       _ChatEventSendPressed;
 
-  /// Остановить генерацию ответа
-  const factory ChatEvent.stopPressed() = _ChatEventStopPressed;
+  /// Остановить ответ: генерацию на сервере и печать на экране. Ответ
+  /// остаётся таким, каким его успел увидеть пользователь.
+  ///
+  /// [requestId] — ответ, который печатается на экране, [shown] — сколько
+  /// его code unit'ов показано. Без них останавливается генерируемый ответ,
+  /// весь пришедший текст которого уже показан
+  const factory ChatEvent.stopPressed({String? requestId, int? shown}) =
+      _ChatEventStopPressed;
 
   /// Повторить запрос [requestId], ответ на который завершился ошибкой
   const factory ChatEvent.retryPressed({required String requestId}) =

@@ -100,9 +100,18 @@ class ChatScope extends StatelessWidget {
   static UnaryScopeMethod<String> get send =>
       _scope.unary((context, text) => ChatEvent.sendPressed(text: text));
 
-  /// Остановить генерацию ответа
-  static NullaryScopeMethod get stop =>
-      _scope.nullary((context) => const ChatEvent.stopPressed());
+  /// Остановить ответ: генерацию и печать на экране. [requestId] и [shown] —
+  /// печатающийся ответ и сколько его показано, см. [ChatEvent.stopPressed]
+  static void stop(BuildContext context, {String? requestId, int? shown}) =>
+      _stop(context, (requestId: requestId, shown: shown));
+
+  static UnaryScopeMethod<({String? requestId, int? shown})> get _stop =>
+      _scope.unary(
+        (context, answer) => ChatEvent.stopPressed(
+          requestId: answer.requestId,
+          shown: answer.shown,
+        ),
+      );
 
   /// Повторить запрос, ответ на который завершился ошибкой
   static UnaryScopeMethod<String> get retry => _scope.unary(

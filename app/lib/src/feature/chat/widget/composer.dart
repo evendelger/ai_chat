@@ -12,8 +12,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Без соединения печатать можно, отправлять нельзя. «Стоп» доступна всё
 /// время генерации ответа и пока он допечатывается на экране: сервер
-/// заканчивает раньше. Она отменяет генерацию, если та ещё идёт, и сразу
-/// показывает остаток ответа.
+/// заканчивает раньше. Она останавливает печать там, где она есть, отменяет
+/// генерацию, если та ещё идёт, и ответ сохраняется таким, каким его видно.
 /// {@endtemplate}
 class Composer extends StatefulWidget {
   /// {@macro composer}
@@ -48,8 +48,12 @@ class _ComposerState extends State<Composer> {
 
   void _stop() {
     unawaited(HapticFeedback.lightImpact());
-    ChatScope.stop(context);
-    AnswerTypingScope.maybeOf(context)?.finish();
+    final frozen = AnswerTypingScope.maybeOf(context)?.freeze();
+    ChatScope.stop(
+      context,
+      requestId: frozen?.requestId,
+      shown: frozen?.shown,
+    );
   }
 
   @override

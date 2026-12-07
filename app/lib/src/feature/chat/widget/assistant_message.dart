@@ -21,15 +21,16 @@ import 'package:material_ui/material_ui.dart';
 /// - пока печатается — текст идёт с ровной скоростью ([TypingPacer]),
 ///   даже если сервер присылает его быстрее, и плавно проявляется
 ///   (`GptMarkdownAnimation.fade`). Сообщает [AnswerTyping], что печатается:
-///   «Стоп» держится до конца печати и показывает остаток сразу;
+///   «Стоп» держится до конца печати и останавливает её там, где она есть —
+///   ответ обрезается до показанного;
 /// - завершённый — ряд действий под текстом, когда текст допечатан;
 /// - остановленный или прерванный — серая подпись;
 /// - упавший — текст ошибки и «Повторить», если текста ответа нет.
 ///
 /// Печатается только ответ, который пришёл при открытом экране: ответ
 /// из истории и текст, пришедший до создания виджета, показываются сразу.
-/// Остановленный, прерванный и упавший ответ тоже показывается целиком:
-/// ждать больше нечего.
+/// Прерванный и упавший ответ тоже показывается целиком: ждать больше
+/// нечего. Остановленный «Стопом» — уже обрезан до показанного.
 /// {@endtemplate}
 class AssistantMessage extends StatefulWidget {
   /// {@macro assistant_message}
@@ -53,6 +54,10 @@ class _AssistantMessageState extends State<AssistantMessage>
 
   AnswerTyping? _typing;
 
+  /// Печать остановлена «Стопом». Bloc обрезает ответ до показанного,
+  /// а токены, пришедшие до этого, не печатаются
+  bool _frozen = false;
+
   @override
   void initState() {
     super.initState();
@@ -65,7 +70,7 @@ class _AssistantMessageState extends State<AssistantMessage>
     super.didChangeDependencies();
     final typing = AnswerTypingScope.maybeOf(context);
     if (!identical(typing, _typing)) {
-      _typing?.stopped(_finishTyping);
+      _typing?.stopped(_freeze);
       _typing = typing;
     }
     _sync();
@@ -79,7 +84,7 @@ class _AssistantMessageState extends State<AssistantMessage>
 
   @override
   void dispose() {
-    _typing?.stopped(_finishTyping);
+    _typing?.stopped(_freeze);
     _ticker.dispose();
     super.dispose();
   }
@@ -97,6 +102,11 @@ class _AssistantMessageState extends State<AssistantMessage>
   /// Вызывается до `build`, поэтому без `setState`
   void _sync() {
     final length = widget.message.content.length;
+    if (_frozen) {
+      if (_pacer.shown > length) _pacer.snapTo(length);
+      _reportTyping();
+      return;
+    }
     if (!_types(widget.message.status) ||
         MediaQuery.disableAnimationsOf(context)) {
       _pacer.snapTo(length);
@@ -121,17 +131,20 @@ class _AssistantMessageState extends State<AssistantMessage>
   }
 
   /// Тикер идёт, пока текст отстаёт от пришедшего
-  void _reportTyping() => _ticker.isActive
-      ? _typing?.started(_finishTyping)
-      : _typing?.stopped(_finishTyping);
+  void _reportTyping() =>
+      _ticker.isActive ? _typing?.started(_freeze) : _typing?.stopped(_freeze);
 
-  /// Показывает весь пришедший текст сразу. Пришедший потом снова печатается
-  void _finishTyping() {
-    if (!mounted) return;
-    _pacer.snapTo(widget.message.content.length);
+  /// Останавливает печать на том, что уже на экране, и говорит, сколько
+  /// это. Текст на экране не меняется: дальше он только обрезается до того же
+  FrozenAnswer? _freeze() {
+    final requestId = widget.message.requestId;
+    if (!mounted || requestId == null) return null;
+    final shown = _prefix(widget.message.content, _pacer.shown).length;
+    _frozen = true;
+    _pacer.snapTo(shown);
     if (_ticker.isActive) _ticker.stop();
-    setState(() {});
     _reportTyping();
+    return (requestId: requestId, shown: shown);
   }
 
   @override

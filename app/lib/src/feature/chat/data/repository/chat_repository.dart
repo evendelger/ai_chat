@@ -18,7 +18,10 @@ abstract interface class IChatRepository {
 
   void send({required String requestId, required String text, String? chatId});
 
-  void cancel({required String requestId});
+  /// Остановить генерацию запроса [requestId]. [keep] — сколько символов
+  /// (code points) ответа показано пользователю: сервер сохранит ответ
+  /// только до них, даже если генерация уже закончилась
+  void cancel({required String requestId, int? keep});
 }
 
 final class ChatRepository implements IChatRepository {
@@ -76,8 +79,8 @@ final class ChatRepository implements IChatRepository {
   );
 
   @override
-  void cancel({required String requestId}) => _ws.send(
-    CancelCommand(id: requestId).toJson(),
+  void cancel({required String requestId, int? keep}) => _ws.send(
+    CancelCommand(id: requestId, keep: keep).toJson(),
   );
 
   Future<T> _call<T>(ChatErrorType type, Future<T> Function() body) => apiCall(

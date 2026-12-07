@@ -84,6 +84,15 @@ void main() {
 
   Finder richText(String text) => find.textContaining(text, findRichText: true);
 
+  /// Последнее сообщение чата — ответ
+  ChatMessage lastMessage(WidgetTester tester) {
+    final context = tester.element(find.byType(ChatScreen));
+    return ChatScope.messageOf(
+      context,
+      ChatScope.messageIdsOf(context).ids.last,
+    )!;
+  }
+
   ScrollPosition listPosition(WidgetTester tester) => tester
       .state<ScrollableState>(
         find
@@ -238,6 +247,9 @@ void main() {
       await tester.tap(find.byTooltip(l10n.chatStop));
       await pumpFrames(tester);
       expect(repository.cancelled.single, repository.sent.single.requestId);
+      // Ничего не показано — сервер не сохранит ни символа
+      expect(repository.cancelledKeep.single, 0);
+      expect(find.text(l10n.chatAnswerCancelled), findsOneWidget);
     });
 
     testWidgets('тап по подсказке отправляет её', (tester) async {
@@ -352,14 +364,79 @@ void main() {
         );
         expect(find.byTooltip(l10n.chatStop), findsOneWidget);
 
-        // Генерация на сервере уже кончилась: отменять нечего, остаток
-        // показывается сразу
+        // Генерация на сервере уже кончилась, но печать останавливается
+        // там, где она есть: остаток не показывается, а сервер обрезает
+        // сохранённый ответ до показанного
         await tester.tap(find.byTooltip(l10n.chatStop));
         await pumpFrames(tester);
-        expect(repository.cancelled, isEmpty);
-        expect(richText('Последнее слово'), findsOneWidget);
-        expect(find.byTooltip(l10n.chatCopy), findsOneWidget);
+        final answer = lastMessage(tester);
+        expect(answer.status, MessageStatus.cancelled);
+        expect(answer.content, isNotEmpty);
+        expect(repository.cancelled.single, requestId);
+        expect(repository.cancelledKeep.single, answer.content.runes.length);
+        expect(find.text(l10n.chatAnswerCancelled), findsOneWidget);
         expect(find.byTooltip(l10n.chatStop), findsNothing);
+        expect(find.byTooltip(l10n.actionSend), findsOneWidget);
+
+        await typeOut(tester);
+        expect(richText('Последнее слово'), findsNothing);
+        expect(lastMessage(tester).content, answer.content);
+      });
+
+      testWidgets('«Стоп» посреди стрима: опоздавшие токены не показываются', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Привет');
+        await emit(
+          tester,
+          ChatServerEvent.started(
+            requestId: requestId,
+            chatId: 'chat',
+            messageId: 'answer',
+          ),
+        );
+        // Эмодзи — суррогатная пара: обрезка не должна её разрезать
+        await emit(
+          tester,
+          ChatServerEvent.delta(
+            requestId: requestId,
+            delta: '${'Текст 👋 ответа модели. ' * 60}Последнее слово',
+          ),
+        );
+
+        await tester.tap(find.byTooltip(l10n.chatStop));
+        await pumpFrames(tester);
+        final answer = lastMessage(tester);
+        expect(answer.status, MessageStatus.cancelled);
+        expect(answer.content, isNotEmpty);
+        expect(
+          '${'Текст 👋 ответа модели. ' * 60}Последнее слово',
+          startsWith(answer.content),
+        );
+        expect(repository.cancelledKeep.single, answer.content.runes.length);
+        // Генерация ещё идёт: «Стоп» до `done`
+        expect(find.byTooltip(l10n.chatStop), findsOneWidget);
+
+        // Токены, отправленные сервером до отмены, и `done`
+        await emit(
+          tester,
+          ChatServerEvent.delta(requestId: requestId, delta: ' Хвост'),
+        );
+        await emit(
+          tester,
+          ChatServerEvent.finished(
+            requestId: requestId,
+            status: MessageStatus.cancelled,
+          ),
+        );
+        await typeOut(tester);
+
+        expect(lastMessage(tester).content, answer.content);
+        expect(richText('Последнее слово'), findsNothing);
+        expect(richText('Хвост'), findsNothing);
+        expect(find.text(l10n.chatAnswerCancelled), findsOneWidget);
         expect(find.byTooltip(l10n.actionSend), findsOneWidget);
       });
 

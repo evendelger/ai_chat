@@ -26,6 +26,9 @@ final class FakeChatRepository implements IChatRepository {
   /// Id отменённых запросов
   final List<String> cancelled = [];
 
+  /// `keep` отмен, в том же порядке, что [cancelled]
+  final List<int?> cancelledKeep = [];
+
   /// История, которую вернёт [getMessages]
   List<ChatMessage> history = const [];
 
@@ -64,9 +67,10 @@ final class FakeChatRepository implements IChatRepository {
   }
 
   @override
-  void cancel({required String requestId}) {
+  void cancel({required String requestId, int? keep}) {
     if (!_connected) throw const NetworkException();
     cancelled.add(requestId);
+    cancelledKeep.add(keep);
   }
 }
 

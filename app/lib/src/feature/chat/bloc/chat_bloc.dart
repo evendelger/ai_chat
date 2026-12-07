@@ -101,16 +101,56 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   void _onSendPressed(_ChatEventSendPressed event, Emitter<ChatState> emit) =>
       _send(event.text, emit);
 
+  /// Ответ обрезается до показанного и сразу становится `cancelled`:
+  /// токены, которые уже в пути, и `done` его не меняют. Сервер получает,
+  /// сколько символов показано, и сохраняет столько же — история и контекст
+  /// модели совпадают с тем, что видел пользователь.
+  ///
+  /// `activeRequestId` освобождается, как обычно, по `done`: до него сервер
+  /// ответил бы на следующий вопрос `busy`
   void _onStopPressed(_ChatEventStopPressed event, Emitter<ChatState> emit) {
-    final requestId = state.activeRequestId;
+    final requestId = event.requestId ?? state.activeRequestId;
     if (requestId == null) return;
-
-    // Статус ответа обновится по `done` от сервера
-    try {
-      _chatRepository.cancel(requestId: requestId);
-    } on AppException catch (e) {
-      emit(state.copyWith(error: e));
+    final answer = state.messages.firstWhereOrNull(
+      (m) => m.requestId == requestId && m.role == MessageRole.assistant,
+    );
+    // Генерируется или допечатывается после `done`
+    if (answer == null ||
+        !(_isGenerating(answer.status) ||
+            answer.status == MessageStatus.complete)) {
+      return;
     }
+
+    final content = answer.content;
+    final shown = content.substring(
+      0,
+      _unitsBoundary(content, event.shown ?? content.length),
+    );
+    // Готовый ответ уже показан целиком: останавливать нечего
+    if (answer.status == MessageStatus.complete &&
+        shown.length == content.length) {
+      return;
+    }
+
+    AppException? error;
+    try {
+      _chatRepository.cancel(requestId: requestId, keep: shown.runes.length);
+    } on AppException catch (e) {
+      // Ответ всё равно останавливается: печатать дальше пользователь
+      // не просил. Сервер сохранит его целиком, история после
+      // переподключения покажет весь текст
+      error = e;
+    }
+
+    emit(
+      state.copyWith(
+        error: error ?? state.error,
+        messages: _updateAnswer(
+          requestId,
+          (m) => m.copyWith(content: shown, status: MessageStatus.cancelled),
+        ),
+      ),
+    );
   }
 
   void _onRetryPressed(_ChatEventRetryPressed event, Emitter<ChatState> emit) {
@@ -153,23 +193,32 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       case ChatCreated():
         break;
 
-      // Временный id ответа заменяется серверным
+      // Временный id ответа заменяется серверным. Ответ, остановленный
+      // до `start`, остаётся остановленным
       case AnswerStarted(:final requestId, :final messageId):
         emit(
           state.copyWith(
             messages: _updateAnswer(
               requestId,
-              (m) => m.copyWith(id: messageId, status: MessageStatus.streaming),
+              (m) => m.copyWith(
+                id: messageId,
+                status: m.status == MessageStatus.pending
+                    ? MessageStatus.streaming
+                    : m.status,
+              ),
             ),
           ),
         );
 
+      // Токены, пришедшие после «Стоп», пользователь не увидит
       case AnswerDelta(:final requestId, :final delta):
         emit(
           state.copyWith(
             messages: _updateAnswer(
               requestId,
-              (m) => m.copyWith(content: m.content + delta),
+              (m) => _isGenerating(m.status)
+                  ? m.copyWith(content: m.content + delta)
+                  : m,
             ),
           ),
         );
@@ -180,10 +229,14 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             activeRequestId: _releaseIfActive(requestId),
             messages: _updateAnswer(
               requestId,
-              (m) => m.copyWith(status: status),
+              (m) => _isGenerating(m.status) ? m.copyWith(status: status) : m,
             ),
           ),
         );
+
+      // Ошибка генерации, которую пользователь уже остановил, ему не важна
+      case RequestFailed(:final requestId?) when _isStopped(requestId):
+        emit(state.copyWith(activeRequestId: _releaseIfActive(requestId)));
 
       case RequestFailed(:final requestId?, :final error):
         emit(
@@ -302,6 +355,28 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       if (state.chatId != chatId) return;
       emit(state.copyWith(isLoadingHistory: false, error: e));
     }
+  }
+
+  /// Ответ ещё генерируется: в нём меняются текст и статус
+  static bool _isGenerating(MessageStatus status) =>
+      status == MessageStatus.pending || status == MessageStatus.streaming;
+
+  /// Ответ на запрос [requestId] остановлен пользователем
+  bool _isStopped(String requestId) =>
+      state.messages
+          .firstWhereOrNull(
+            (m) => m.requestId == requestId && m.role == MessageRole.assistant,
+          )
+          ?.status ==
+      MessageStatus.cancelled;
+
+  /// [units] code unit'ов [text], сдвинутые так, чтобы не разрезать
+  /// суррогатную пару: половина эмодзи сохранилась бы битым символом
+  static int _unitsBoundary(String text, int units) {
+    if (units <= 0) return 0;
+    if (units >= text.length) return text.length;
+    final last = text.codeUnitAt(units - 1);
+    return last >= 0xD800 && last <= 0xDBFF ? units + 1 : units;
   }
 
   /// `activeRequestId` после завершения запроса [requestId]: сбрасывается,

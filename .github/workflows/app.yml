@@ -44,6 +44,10 @@ jobs:
           flutter pub get
           dart run build_runner build -d
 
+      # Только файлы из git: сгенерированный код build_runner не проверяем.
+      - name: Format
+        run: git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed
+
       - name: Analyze
         run: flutter analyze
 

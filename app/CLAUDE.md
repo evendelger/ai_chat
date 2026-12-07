@@ -342,8 +342,11 @@ default: a project font is declared in `pubspec.yaml` and then referenced as
 `fontFamily: FontFamily.<name>` in `_buildTheme()`. Colors go into `AppPalette`, never as inline
 `Color(0x...)` in widgets; sizes/paddings/radii into `UIConfig`.
 
-`assets/images/` and `assets/splash/` contain only `.gitkeep` — required, an empty declared asset dir
-breaks the build; `assets/icons/` holds only the SVGs the app uses — delete an icon together with its
+`assets/images/` contains only `.gitkeep` — required, an empty declared asset dir breaks the build.
+`assets/splash/` (not a Flutter asset) holds the sources of the native splash: `logo.png` and
+`android12.png` (1152×1152, content inside the central 768 px circle); after changing them or
+`flutter_native_splash.yaml` run `make splash` and revert the whitespace-only reformat it makes to
+`ios/Runner/Info.plist`. The splash is white like the app (no dark theme). `assets/icons/` holds only the SVGs the app uses — delete an icon together with its
 last use. Assets are referenced through generated Flutter Gen constants (`Assets.icons.home.svg()`),
 never by string path.
 

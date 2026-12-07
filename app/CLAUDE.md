@@ -6,9 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 chats and proxies Gemini; the client loads chats/history over REST and sends questions, receives
 tokens and cancels generation over one WebSocket.
 
-The plan, the WebSocket protocol and the roadmap are in `../docs/PLAN.md` (UI decisions —
-`../docs/STEP_12_UI.md`); read the relevant section before a step. The protocol is the contract of
-both sides: never change a message shape on one side only.
+The REST and WebSocket protocol is described in `../server/README.md`. The protocol is the contract
+of both sides: never change a message shape on one side only.
 
 Created from the `flutter_starter` template. **Preserve its architecture**: no GetIt, no Riverpod, no
 go_router, no second `Talker`. If a pattern seems wrong, raise it — don't silently replace it.
@@ -143,7 +142,7 @@ only with >1 tab). `app_router.gr.dart` is generated — rerun `make runner` aft
   `part` files.
 - States: freezed sealed `idle / processing / successful / error`, carrying data on every state so the
   UI doesn't flicker. A screen with several independent axes (the chat: history, connection,
-  generation) uses one freezed class with fields — see `ChatState` in `../docs/PLAN.md`.
+  generation) uses one freezed class with fields — see `ChatState` in `feature/chat/bloc/`.
 - Concurrency via `bloc_concurrency` transformers; subscriptions cancelled in `close()`;
   `SetStateBlocMixin` for pushing states from an external stream.
 - Widget tests: `pumpApp` (`test/helpers/pump_app.dart`, provides `KeyboardScope`), fake chat/chats
@@ -225,6 +224,6 @@ in a build — always rerun `make runner`.
 - One public class per file, `snake_case`; add new files to the directory barrel.
 - Logging only through `mainTalker` (`core/utils/logger.dart`) — no `print`/`debugPrint`.
 - `unawaited(...)` for deliberate fire-and-forget; never swallow an error — handle it or log it.
-- No `TODO(template):` markers; unfinished work lives in `../docs/PLAN.md`.
+- No `TODO(template):` markers.
 - Lints: `very_good_analysis` + overrides in `analysis_options.yaml`. Prefer fixing over `// ignore:`;
   an unavoidable ignore is narrow, with a one-line Russian reason above it.

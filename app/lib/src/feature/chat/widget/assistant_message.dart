@@ -5,6 +5,8 @@ import 'package:ai_chat/src/feature/chat/model/chat_exception.dart';
 import 'package:ai_chat/src/feature/chat/model/chat_message.dart';
 import 'package:ai_chat/src/feature/chat/model/message_status.dart';
 import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
+import 'package:ai_chat/src/feature/chat/widget/answer_typing.dart';
+import 'package:ai_chat/src/feature/chat/widget/answer_typing_scope.dart';
 import 'package:ai_chat/src/feature/chat/widget/message_actions.dart';
 import 'package:ai_chat/src/feature/chat/widget/typing_indicator.dart';
 import 'package:ai_chat/src/feature/chat/widget/typing_pacer.dart';
@@ -18,7 +20,8 @@ import 'package:material_ui/material_ui.dart';
 /// - до первого токена — [TypingIndicator];
 /// - пока печатается — текст идёт с ровной скоростью ([TypingPacer]),
 ///   даже если сервер присылает его быстрее, и плавно проявляется
-///   (`GptMarkdownAnimation.fade`);
+///   (`GptMarkdownAnimation.fade`). Сообщает [AnswerTyping], что печатается:
+///   «Стоп» держится до конца печати и показывает остаток сразу;
 /// - завершённый — ряд действий под текстом, когда текст допечатан;
 /// - остановленный или прерванный — серая подпись;
 /// - упавший — текст ошибки и «Повторить», если текста ответа нет.
@@ -48,6 +51,8 @@ class _AssistantMessageState extends State<AssistantMessage>
   /// поэтому при каждом запуске сбрасывается
   Duration _lastElapsed = Duration.zero;
 
+  AnswerTyping? _typing;
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +63,11 @@ class _AssistantMessageState extends State<AssistantMessage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final typing = AnswerTypingScope.maybeOf(context);
+    if (!identical(typing, _typing)) {
+      _typing?.stopped(_finishTyping);
+      _typing = typing;
+    }
     _sync();
   }
 
@@ -69,6 +79,7 @@ class _AssistantMessageState extends State<AssistantMessage>
 
   @override
   void dispose() {
+    _typing?.stopped(_finishTyping);
     _ticker.dispose();
     super.dispose();
   }
@@ -97,6 +108,7 @@ class _AssistantMessageState extends State<AssistantMessage>
       _lastElapsed = Duration.zero;
       unawaited(_ticker.start());
     }
+    _reportTyping();
   }
 
   void _onTick(Duration elapsed) {
@@ -105,6 +117,21 @@ class _AssistantMessageState extends State<AssistantMessage>
     final behind = _pacer.tick(dt, widget.message.content.length);
     if (!behind) _ticker.stop();
     setState(() {});
+    _reportTyping();
+  }
+
+  /// Тикер идёт, пока текст отстаёт от пришедшего
+  void _reportTyping() => _ticker.isActive
+      ? _typing?.started(_finishTyping)
+      : _typing?.stopped(_finishTyping);
+
+  /// Показывает весь пришедший текст сразу. Пришедший потом снова печатается
+  void _finishTyping() {
+    if (!mounted) return;
+    _pacer.snapTo(widget.message.content.length);
+    if (_ticker.isActive) _ticker.stop();
+    setState(() {});
+    _reportTyping();
   }
 
   @override
@@ -181,9 +208,9 @@ class _Markdown extends StatelessWidget {
       text,
       style: context.textTheme.bodyLarge,
       animation: GptMarkdownAnimation.fade,
-      // Таблица и блок кода появляются целиком — пусть хотя бы проявляются.
-      // Высоту сразу полную: растущий блок дёргал бы всё, что ниже
-      blockAnimation: GptMarkdownBlockAnimation.fadeIn,
+      // Без `blockAnimation`: с ней gpt_markdown придерживает таблицу,
+      // пока она растёт, и показывает её только целиком. Так таблица
+      // появляется по строкам
       isStreaming: isStreaming,
       styleSheet: GptMarkdownStyleSheet(
         codeBlock: CodeBlockStyle(

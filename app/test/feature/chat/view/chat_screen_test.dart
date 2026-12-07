@@ -330,6 +330,102 @@ void main() {
         expect(find.byTooltip(l10n.chatCopy), findsOneWidget);
       });
 
+      testWidgets('«Стоп» остаётся, пока ответ допечатывается после done', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Привет');
+        await emit(
+          tester,
+          ChatServerEvent.delta(
+            requestId: requestId,
+            delta: '${'Текст ответа модели. ' * 60}Последнее слово',
+          ),
+        );
+        await emit(
+          tester,
+          ChatServerEvent.finished(
+            requestId: requestId,
+            status: MessageStatus.complete,
+          ),
+        );
+        expect(find.byTooltip(l10n.chatStop), findsOneWidget);
+
+        // Генерация на сервере уже кончилась: отменять нечего, остаток
+        // показывается сразу
+        await tester.tap(find.byTooltip(l10n.chatStop));
+        await pumpFrames(tester);
+        expect(repository.cancelled, isEmpty);
+        expect(richText('Последнее слово'), findsOneWidget);
+        expect(find.byTooltip(l10n.chatCopy), findsOneWidget);
+        expect(find.byTooltip(l10n.chatStop), findsNothing);
+        expect(find.byTooltip(l10n.actionSend), findsOneWidget);
+      });
+
+      testWidgets('«Стоп» исчезает, когда ответ допечатан', (tester) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Привет');
+        await emit(
+          tester,
+          ChatServerEvent.delta(
+            requestId: requestId,
+            delta: 'Текст ответа модели. ' * 60,
+          ),
+        );
+        await emit(
+          tester,
+          ChatServerEvent.finished(
+            requestId: requestId,
+            status: MessageStatus.complete,
+          ),
+        );
+        await typeOut(tester);
+
+        expect(find.byTooltip(l10n.chatStop), findsNothing);
+        expect(find.byTooltip(l10n.actionSend), findsOneWidget);
+      });
+
+      testWidgets('таблица появляется по строкам, пока приходит', (
+        tester,
+      ) async {
+        await pumpScreen(tester);
+        await connect(tester);
+        final requestId = await send(tester, 'Привет');
+        await emit(
+          tester,
+          ChatServerEvent.started(
+            requestId: requestId,
+            chatId: 'chat',
+            messageId: 'answer',
+          ),
+        );
+        await emit(
+          tester,
+          ChatServerEvent.delta(
+            requestId: requestId,
+            delta:
+                '| Язык | Год |\n|---|---|\n| Dart | 2011 |\n| Go | 2009 |\n',
+          ),
+        );
+        // Строка показывается, когда началась следующая: gpt_markdown
+        // держит последнюю строку, пока не убедится, что она целая.
+        // Раньше, чем он отпускает придержанное по тишине (1,5 с)
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(richText('Dart'), findsOneWidget);
+        expect(richText('Go'), findsNothing);
+
+        await emit(
+          tester,
+          ChatServerEvent.delta(
+            requestId: requestId,
+            delta: '| Rust | 2010 |\n',
+          ),
+        );
+        expect(richText('Go'), findsOneWidget);
+      });
+
       testWidgets('остановленный ответ подписан «Остановлено»', (tester) async {
         await pumpScreen(tester);
         await connect(tester);

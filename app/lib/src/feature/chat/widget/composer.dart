@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ai_chat/src/core/constant/constant.dart';
 import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
+import 'package:ai_chat/src/feature/chat/widget/answer_typing_scope.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,7 +11,9 @@ import 'package:material_ui/material_ui.dart';
 /// Поле ввода вопроса с кнопкой «Отправить» / «Стоп».
 ///
 /// Без соединения печатать можно, отправлять нельзя. «Стоп» доступна всё
-/// время генерации ответа.
+/// время генерации ответа и пока он допечатывается на экране: сервер
+/// заканчивает раньше. Она отменяет генерацию, если та ещё идёт, и сразу
+/// показывает остаток ответа.
 /// {@endtemplate}
 class Composer extends StatefulWidget {
   /// {@macro composer}
@@ -46,6 +49,7 @@ class _ComposerState extends State<Composer> {
   void _stop() {
     unawaited(HapticFeedback.lightImpact());
     ChatScope.stop(context);
+    AnswerTypingScope.maybeOf(context)?.finish();
   }
 
   @override
@@ -59,7 +63,9 @@ class _ComposerState extends State<Composer> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = context.colorScheme;
-    final isGenerating = ChatScope.isGeneratingOf(context, listen: true);
+    final isGenerating =
+        ChatScope.isGeneratingOf(context, listen: true) ||
+        (AnswerTypingScope.maybeOf(context, listen: true)?.isTyping ?? false);
     final canSend = ChatScope.canSendOf(context, listen: true);
     final isOffline = ChatScope.isOfflineOf(context, listen: true);
 

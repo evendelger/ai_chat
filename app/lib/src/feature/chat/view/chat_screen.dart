@@ -5,6 +5,8 @@ import 'package:ai_chat/src/core/extension/extension.dart';
 import 'package:ai_chat/src/core/model/model.dart';
 import 'package:ai_chat/src/core/widget/widget.dart';
 import 'package:ai_chat/src/feature/chat/scope/chat_scope.dart';
+import 'package:ai_chat/src/feature/chat/widget/answer_typing.dart';
+import 'package:ai_chat/src/feature/chat/widget/answer_typing_scope.dart';
 import 'package:ai_chat/src/feature/chat/widget/chat_app_bar.dart';
 import 'package:ai_chat/src/feature/chat/widget/composer.dart';
 import 'package:ai_chat/src/feature/chat/widget/message_list.dart';
@@ -44,6 +46,9 @@ class _ChatScreenState extends State<ChatScreen> {
   final ValueNotifier<double> _bottomInset = ValueNotifier(0);
 
   KeyboardController? _keyboard;
+
+  /// Допечатывается ли ответ: Composer держит «Стоп» и после конца стрима
+  final AnswerTyping _typing = AnswerTyping();
 
   double _safeBottom = 0;
 
@@ -85,6 +90,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _keyboard?.height.removeListener(_updateBottomInset);
     _composerHeight.dispose();
     _bottomInset.dispose();
+    _typing.dispose();
     super.dispose();
   }
 
@@ -94,55 +100,58 @@ class _ChatScreenState extends State<ChatScreen> {
 
     return ChatScope.errorListener(
       onError: _showError,
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        appBar: const ChatAppBar(),
-        body: Stack(
-          children: [
-            // Под Composer остаётся полоска нижней safe area: без обрезки
-            // в ней были бы видны прокрученные сообщения
-            Positioned.fill(
-              bottom: _safeBottom,
-              child: ClipRect(
-                child: AnimatedSwitcher(
-                  duration: _switchDuration,
-                  layoutBuilder: (current, previous) => Stack(
-                    fit: StackFit.expand,
-                    children: [...previous, ?current],
+      child: AnswerTypingScope(
+        typing: _typing,
+        child: Scaffold(
+          resizeToAvoidBottomInset: false,
+          appBar: const ChatAppBar(),
+          body: Stack(
+            children: [
+              // Под Composer остаётся полоска нижней safe area: без обрезки
+              // в ней были бы видны прокрученные сообщения
+              Positioned.fill(
+                bottom: _safeBottom,
+                child: ClipRect(
+                  child: AnimatedSwitcher(
+                    duration: _switchDuration,
+                    layoutBuilder: (current, previous) => Stack(
+                      fit: StackFit.expand,
+                      children: [...previous, ?current],
+                    ),
+                    child: isWelcome
+                        ? WelcomeView(
+                            key: const ValueKey('welcome'),
+                            bottomInset: _bottomInset,
+                          )
+                        : MessageList(
+                            key: const ValueKey('messages'),
+                            bottomInset: _bottomInset,
+                          ),
                   ),
-                  child: isWelcome
-                      ? WelcomeView(
-                          key: const ValueKey('welcome'),
-                          bottomInset: _bottomInset,
-                        )
-                      : MessageList(
-                          key: const ValueKey('messages'),
-                          bottomInset: _bottomInset,
-                        ),
                 ),
               ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: KeyboardStickyView(
-                child: AppSizeReporter(
-                  onChanged: (size) => _composerHeight.value = size.height,
-                  child: ColoredBox(
-                    color: context.colorScheme.surface,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isWelcome) const PromptSuggestions(),
-                        const Composer(),
-                      ],
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: KeyboardStickyView(
+                  child: AppSizeReporter(
+                    onChanged: (size) => _composerHeight.value = size.height,
+                    child: ColoredBox(
+                      color: context.colorScheme.surface,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (isWelcome) const PromptSuggestions(),
+                          const Composer(),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
